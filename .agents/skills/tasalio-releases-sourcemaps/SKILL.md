@@ -28,7 +28,7 @@ value; most hosts expose it as a variable the guide names. Never hand-type a ver
 
 - Add the bundler plugin the guide names. It uploads when its key is set and does nothing when it
   is not, so local builds keep working.
-- The upload key is a secret for the build environment only: never in source, the bundle or a
+- The CLI key is a secret for the build environment only: never in source, the bundle or a
   committed file. If the guide says a person creates it, say where in the handover and stop there.
 - Check the key is set in a build environment without printing it:
   `[ -n "$NAME" ] && echo set || echo missing`.

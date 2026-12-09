@@ -1,8 +1,10 @@
 # Keys and secrets
 
 - The guide says which key each side takes and what its variable is called. A browser takes the
-  public key; a server takes the secret key. The build-time source-map key is secret.
-- Get keys with `get_project_keys`. Never ask the person to paste one.
+  public key; a server takes the secret key. The CLI key, which uploads source maps at build time,
+  is secret.
+- `get_project_keys` has the public key; `create_api_key` shows a secret key's value once. Never
+  ask the person to paste one.
 - A public key may go in a gitignored local env file and the host's settings. A secret key goes
   only in the server or build environment: never in source, a client bundle, a committed file, or
   your reply.

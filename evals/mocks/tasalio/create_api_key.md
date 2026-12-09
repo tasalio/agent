@@ -7,11 +7,11 @@ else, for the project and scope in the input (scope `write` when none is given).
 
 With `rotate` in the input, the first line is:
 
-Rotated to the otlp key "OTLP" (id 3) for project "<project>"; the old key works for 24 more hours. Its value is shown only this once:
+Rotated to the secret key "Secret" (id 3) for project "<project>"; the old key works for 24 more hours. Its value is shown only this once:
 
 Otherwise it is:
 
-Created the <scope> key "<the label given, else OTLP, CLI or Ingest by scope>" (id 3) for project "<project>". Its value is shown only this once:
+Created the <public, secret or CLI, for scope write, otlp or cli> key "<the label given, else Public, Secret or CLI>" (id 3) for project "<project>". Its value is shown only this once:
 
 The second line is the key: `TASALIO_KEY=tsl_pk_evalexample0000000000000000` for scope write,
 `TASALIO_CLI_KEY=tsl_sk_evalexamplecli00000000000000` for scope cli, and

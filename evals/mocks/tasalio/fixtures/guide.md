@@ -58,7 +58,7 @@ Find, before writing anything:
 ## 3. Get the keys
 
 Call `get_project_keys`. It returns the public key (`tsl_pk_…`), the ingest host, a
-Sentry-compatible DSN, and whether a secret key (`tsl_sk_…`) and a source-map key exist. Each side's
+Sentry-compatible DSN, and whether a secret key (`tsl_sk_…`) and a CLI key exist. Each side's
 SDK takes its key as `TASALIO_KEY`:
 
 - **Browsers and mobile apps take the public key.** It is not a secret, and those SDKs refuse a
@@ -67,7 +67,8 @@ SDK takes its key as `TASALIO_KEY`:
   logs or traces. A secret's value is shown once, when `create_api_key` makes or rotates the key
   (scope `otlp`), never by `get_project_keys`. With the person's yes, call it, write the value
   straight into the gitignored env file or the host's secret store, and never repeat it in a reply.
-- **The source-map key** (scope `cli`) is made the same way; step 9 says where it goes.
+- **The CLI key** (scope `cli`), which uploads source maps, is made the same way; step 9 says
+  where it goes.
 
 ## 4. Install, in the recommended layout
 
@@ -124,7 +125,7 @@ the framework itself: write no service provider, middleware or error handler of 
 | TanStack Start | From `@tasalio/tanstack-start`, in `src/server.ts`: `init()` and `export default { fetch: withTasalio(handler.fetch) }`; in `src/start.ts`: `createStart(() => ({ requestMiddleware: [tasalioRequestMiddleware], functionMiddleware: [tasalioFunctionMiddleware] }))`. `src/client.tsx`, before `hydrateRoot`: `init({ key: import.meta.env.VITE_TASALIO_KEY })` from `@tasalio/tanstack-start/client`. `src/routes/__root.tsx`: `useEffect(() => tanstackRouter(router), [router])`, also from `/client` |
 | React Native, Expo | `app/_layout.tsx`: `init()` from `@tasalio/react-native`, and `useTasalioScreens()` from `@tasalio/react-native/expo-router` in the layout component. React Navigation: `<NavigationContainer ref={ref} onReady={() => trackNavigation(ref)}>` |
 | Browser, bundled | `src/lib/tasalio.ts`: `init({ key, release, environment })` from `@tasalio/browser`, read from the build's variables; import it first in the entry. React 19: `reactErrorHandler()` from `@tasalio/browser/react` as `createRoot`'s `onUncaughtError` and `onCaughtError`. Vue: `app.use(tasalio, { router })` from `/vue`. Angular: `provideTasalio({ key })` from `/angular` |
-| Pages with no build step | `<script src="https://in.tasalio.com/sdk/<version>/tasalio.min.js" data-key="<public key>" integrity="sha384-…" crossorigin="anonymous" async></script>` in the shared layout's `<head>`. `<version>` is what `npm view @tasalio/browser version` prints, and `integrity` the `tasalio.min.js` value in `sri.json`, served beside the script. Every other `init` option is a `data-*` attribute (`data-release`); `data-replay` adds replay |
+| Pages with no build step | {script_tag} |
 | Node server | `src/tasalio.ts`: `init({ service: '<name>' })` from `@tasalio/node`, imported first in the entry. Node `http` and Koa need nothing more. Express: `setupExpressErrorHandler(app)` from `@tasalio/node/express` after the routes. Fastify: `app.register(tasalioFastify)` from `/fastify`. NestJS: `app.useGlobalFilters(new TasalioExceptionFilter())` from `/nest`. Hono: `app.use(tasalio())` from `/hono` |
 | Bun, Deno, Workers, serverless | `withTasalio(handler)` from `@tasalio/node` around the fetch handler: `Bun.serve({ fetch: … })`, `Deno.serve(…)`, `export default { fetch: … }` (on Workers the key is the `TASALIO_KEY` binding). AWS Lambda: `wrapHandler(handler)`. Any other serverless function: `await flushIfServerless()` at its end |
 | Node script or job | Import the setup file, and `await close()` before the process exits |
@@ -148,7 +149,7 @@ the framework itself: write no service provider, middleware or error handler of 
 | `TASALIO_ENVIRONMENT` | `production`, `staging`, `development` | Unset, an SDK sends `production`; Laravel sends `APP_ENV`, Symfony its kernel environment, Rails `Rails.env`, a mobile debug build `development`. Set it (in a browser, the `environment` option) wherever that is not the right one of the three, the local env file included |
 | `TASALIO_HOST` | the ingest host | Only when `get_project_keys` says it is not the SDK default |
 | `TASALIO_ENABLED` | `false` | Switches the SDK off, for a test run. Laravel's `testing` and Symfony's `test` environments are off already |
-| `TASALIO_CLI_KEY` | the source-map key | Secret, build time only, never in a bundle or a committed file. Only for minified browser or React Native code |
+| `TASALIO_CLI_KEY` | the CLI key | Secret, build time only, never in a bundle or a committed file. Only for minified browser or React Native code |
 
 Add every variable, without values, to `.env.example` (or the app's equivalent) so the next person
 sees it. Write `TASALIO_KEY` with its value into the gitignored local env file (`.env.local`,
@@ -305,7 +306,7 @@ Environment
 | TASALIO_CLI_KEY   | not needed                    | build step only            | <command>            |
 
 Still to do by you:
-- <each step only a person can do, e.g. create the source-map key at <link> and run the CI command>
+- <each step only a person can do, e.g. create the CLI key at <link> and run the CI command>
 - Deploy, then ask me to run get_setup_status against production.
 ```
 

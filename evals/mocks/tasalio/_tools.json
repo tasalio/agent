@@ -511,7 +511,7 @@
   {
    "name": "create_api_key",
    "title": "Create api key",
-   "description": "Create a project API key: `write` (public, sends events from the app), `otlp` (the secret key: a server sends errors, events, logs and traces with it) or `cli` (secret, uploads source maps from CI). Or replace one with `rotate`: the new key has the same scope and the old one keeps working for 24 hours. The value is shown once, here. Check get_project_keys first; the project may already have the key you need.",
+   "description": "Create a project API key: `write` (the public key: sends events from the app), `otlp` (the secret key: a server sends errors, events, logs and traces with it) or `cli` (the CLI key: a secret that uploads source maps from CI). Or replace one with `rotate`: the new key has the same scope and the old one keeps working for 24 hours. The value is shown once, here. Check get_project_keys first; the project may already have the key you need.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1747,7 +1747,7 @@
   {
    "name": "get_project_keys",
    "title": "Get project keys",
-   "description": "The keys installing Tasalio needs: the project's public key (TASALIO_KEY in a browser or mobile app) with the ingest host, the Sentry-compatible DSN and the Bugsnag-compatible endpoints, and whether a secret key (TASALIO_KEY on a server) and a source-map upload key (TASALIO_CLI_KEY, a secret) exist, with each key's id. A secret's value is never returned here: create_api_key makes or rotates one and shows it once. Needs a connection that may make changes, held by a member or above.",
+   "description": "The keys installing Tasalio needs: the project's public key (TASALIO_KEY in a browser or mobile app) with the ingest host, the Sentry-compatible DSN and the Bugsnag-compatible endpoints, and whether a secret key (TASALIO_KEY on a server) and a CLI key (TASALIO_CLI_KEY, a secret that uploads source maps) exist, with each key's id. A secret's value is never returned here: create_api_key makes or rotates one and shows it once. Needs a connection that may make changes, held by a member or above.",
    "inputSchema": {
     "type": "object",
     "properties": {
