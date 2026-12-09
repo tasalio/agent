@@ -182,13 +182,16 @@ sees it. Write `TASALIO_KEY` with its value into the gitignored local env file (
   `npx @tasalio/cli sourcemaps upload ./dist` after the build.
 - **Web analytics** (a website or a web app): the browser SDK sends page views by itself, with time
   on page and scroll depth, and clicks on outbound links and downloads. For Core Web Vitals add
-  `webVitals()` from `@tasalio/browser/web-vitals` to `init`'s `integrations`.
+  `webVitals()` from `@tasalio/browser/web-vitals` to `init`'s `integrations`; a framework package
+  has its own way, two entries down.
   `autocapture: true` adds clicks on links, buttons and form controls.
 - **Session replay**, only when the person asks for it or agrees when you ask: section 11.
-- **Integrations in a framework package.** `webVitals` and `replay` come from `@tasalio/browser`,
-  so add it to the app's own dependencies. Pass them as `integrations` to the package's browser
-  `init` (SvelteKit: its client `tasalio({…})`). Nuxt and Astro take only plain options: call
-  `addIntegration(webVitals())`, from their `/client` import, in a client plugin or script.
+- **Web vitals and replay in a framework package** come from that package; do not install
+  `@tasalio/browser` beside it. Next.js, SvelteKit, React Router and TanStack Start: import
+  `webVitals` from `@tasalio/<package>/web-vitals` and `replay` from `@tasalio/<package>/replay`,
+  and pass them as `integrations` to the package's browser `init` (SvelteKit: its client
+  `tasalio({…})`). Nuxt and Astro take plain options instead: `webVitals: true` and `replay: true`
+  in `runtimeConfig.public.tasalio` (Nuxt) or in `tasalio({…})` in `astro.config` (Astro).
 - **Cookies and consent.** By default the browser SDK keeps the visitor's ids in a first-party
   cookie and local storage, so a person stays one visitor and `identify()` joins what they did
   before signing in. Before you write `init`, check whether the site has a cookie banner or consent
@@ -456,7 +459,11 @@ import { replay } from '@tasalio/browser/replay';
 init({ key, integrations: [replay()] });
 ```
 
-The script tag takes `data-replay` instead. Browsers only: React Native and Flutter do not record.
+The script tag takes `data-replay` instead. A framework package brings its own: `replay` from
+`@tasalio/nextjs/replay`, `@tasalio/sveltekit/replay`, `@tasalio/react-router/replay` or
+`@tasalio/tanstack-start/replay`, in the `integrations` of that package's browser `init`; in Nuxt,
+`replay: true` in `runtimeConfig.public.tasalio`; in Astro, `tasalio({ replay: true })` in
+`astro.config`. Browsers only: React Native and Flutter do not record.
 
 - Keep `replay()` bare. What it records is the project's settings, which it reads on each page
   load: set them with `update_project_settings` (`replay`), and a person can change them in the project's settings
