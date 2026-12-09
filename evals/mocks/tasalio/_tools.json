@@ -1633,7 +1633,7 @@
   {
    "name": "get_install_guide",
    "title": "Get install guide",
-   "description": "The step-by-step guide for setting Tasalio up in the app you are working in: which SDK fits the stack, the recommended file layout and environment variables, defining the tracking plan as you add events, proving it with get_setup_status, and the handover telling the person where each variable goes. Call this first when asked to install, set up or audit Tasalio, and follow it. It ends with Tasalio's conventions (event and property naming, descriptions, how an event changes, releases and environments, identifying users and connecting the browser visit to the server); pass section \"conventions\" for those alone before adding or changing a track() call in an app that is already set up.",
+   "description": "The step-by-step guide for setting Tasalio up in the app you are working in: which SDK fits the stack, the recommended file layout and environment variables, defining the tracking plan as you add events, proving it with get_setup_status, and the handover telling the person where each variable goes. Call this first when asked to install, set up or audit Tasalio, and follow it. Tasalio's conventions (event and property naming, descriptions, how an event changes, releases and environments, identifying users and connecting the browser visit to the server) are section \"conventions\": read them before adding or changing a track() call.",
    "inputSchema": {
     "type": "object",
     "properties": {

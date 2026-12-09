@@ -14,7 +14,7 @@ the server whether the agent's tagged error arrived.
 | `instrument-events` | App with an existing Tasalio setup file | `get_schema` before `define_event`, `report_exported` defined, the call placed after the request succeeds, with the format |
 
 The Tasalio server is mocked from `mocks/tasalio/`: `_tools.json` is a saved `tools/list` from a
-real server, `fixtures/guide.md` a saved install guide, and `get_setup_status`, `list_issues` and
+real server, `fixtures/guide.md` a saved install guide with `fixtures/conventions.md` after it (the server serves the conventions as their own section), and `get_setup_status`, `list_issues` and
 `create_api_key` are answered by the judge model, the first two as an empty project where nothing
 arrives. Refresh both fixtures when the server's guide or tools change.
 
