@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tasalio",
+  "version": "0.1.0",
+  "description": "Error tracking, session replay, logs, traces, product and web analytics, and uptime checks that your coding agent sets up and reads. Ask it to set up Tasalio: it installs the SDK for your stack, proves a real error and event arrive, and says where each variable goes. Then ask what broke: it reads the stack trace, the replay and the trace, finds the suspect commit, and opens a tested pull request.",
+  "author": { "name": "Tasalio", "url": "https://tasalio.com" },
+  "homepage": "https://tasalio.com/docs/mcp",
+  "repository": "https://github.com/tasalio/agent",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Tasalio",
+        "shortDescription": "Errors, logs and analytics",
+        "longDescription": "Tasalio keeps a product's errors, session replays, logs, traces, product and web analytics and uptime checks in one place. Your agent sets it up in your codebase: it detects the stack, installs the SDK through Tasalio's install guide, fetches the project key over the connection, defines each event it adds, and proves a real error and event arrived. Then ask about production: open issues with their stack trace, replay, trace and logs, the commit that likely caused them, and a tested fix as a pull request. When you sign in you choose the workspace, the projects, and whether the agent may only read or also make changes; it never does more than your role allows, and every call it makes is listed on the AI agents page.",
+        "developerName": "Tasalio",
+        "category": "Developer Tools",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://tasalio.com",
+        "supportURL": "https://tasalio.com/docs/mcp",
+        "privacyPolicyURL": "https://tasalio.com/legal/privacy",
+        "termsOfServiceURL": "https://tasalio.com/legal/terms",
+        "defaultPrompt": [
+          "Set up Tasalio in this project.",
+          "What broke after the last deploy?",
+          "Fix the error that hits the most users."
+        ],
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}

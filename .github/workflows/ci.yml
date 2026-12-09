@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Generated files are current, no server-owned facts, manifests agree
+        run: node scripts/build.mjs --check
+      - name: Claude Code plugin and marketplace
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude plugin validate --strict .
+          claude plugin validate --strict --profile directory .claude-plugin/plugin.json
+      - name: Agent Skills spec
+        run: |
+          pip install --quiet "git+https://github.com/agentskills/agentskills.git#subdirectory=skills-ref"
+          for d in skills/* .agents/skills/*; do skills-ref validate "$d"; done
+      - name: Every JSON manifest parses
+        run: for f in plugin.json mcp.json .mcp.json mcp_config.json server.json gemini-extension.json context7.json prompts.json .claude-plugin/*.json .cursor-plugin/*.json .antigravity-plugin/*.json .agents/plugins/*.json; do node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" || exit 1; done
+
+  evals:
+    # Costs model calls: nightly and on demand, and only where the secret is set.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Skip without a key
+        if: env.ANTHROPIC_API_KEY == ''
+        run: echo "ANTHROPIC_API_KEY is not set; skipping evals" >> "$GITHUB_STEP_SUMMARY"
+      - name: Plugin evals against the no-plugin baseline
+        if: env.ANTHROPIC_API_KEY != ''
+        run: |
+          sudo apt-get install -y --no-install-recommends bubblewrap socat
+          npm install -g @anthropic-ai/claude-code
+          git config --global user.name ci && git config --global user.email ci@example.com
+          claude plugin eval . --trust-plugin --scaffold --allow-tools Write Edit Bash \
+            --model sonnet --judge-model haiku --runs 1 \
+            --threshold 0.7 --max-cost-usd 20 --no-publish --json results.json
+      - uses: actions/upload-artifact@v4
+        if: always() && env.ANTHROPIC_API_KEY != ''
+        with:
+          name: eval-results
+          path: results.json

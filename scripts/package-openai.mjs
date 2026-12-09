@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+// Writes the ZIP that OpenAI's plugin directory takes: the manifest, the skills, the icon, and
+// mcp.json with the OAuth endpoints the upload asks for, read from the server's own metadata.
+// They stay out of the repo's mcp.json: the Agent Plugins schema allows no extensions on a server,
+// and Copilot CLI skips a server that has one.
+//   node scripts/package-openai.mjs [out.zip]
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const root = join(import.meta.dirname, '..');
+const out = resolve(process.argv[2] ?? 'tasalio-openai.zip');
+const mcp = JSON.parse(readFileSync(join(root, 'mcp.json'), 'utf8'));
+const server = mcp.mcpServers.tasalio;
+const meta = await (await fetch(new URL('/.well-known/oauth-authorization-server', server.url))).json();
+server.extensions = {
+  'com.openai': {
+    auth: {
+      type: 'oauth',
+      authorizationUrl: meta.authorization_endpoint,
+      tokenUrl: meta.token_endpoint,
+      registrationUrl: meta.registration_endpoint,
+      client: { mode: 'dcr' },
+      baseScopes: meta.scopes_supported,
+    },
+  },
+};
+
+const tmp = mkdtempSync(join(tmpdir(), 'tasalio-openai-'));
+try {
+  for (const p of ['plugin.json', 'skills', 'assets', 'LICENSE']) cpSync(join(root, p), join(tmp, p), { recursive: true });
+  writeFileSync(join(tmp, 'mcp.json'), JSON.stringify(mcp, null, 2) + '\n');
+  rmSync(out, { force: true });
+  execFileSync('zip', ['-qrX', out, '.'], { cwd: tmp });
+} finally {
+  rmSync(tmp, { recursive: true, force: true });
+}
+console.log(out);

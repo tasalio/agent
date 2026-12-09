@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: debug-error
+description: A regression from a known commit. The plugin should read the issue, find the suspect commit with git, fix it with a test, write a PR body with the issue URL, resolve in next release and start check_fix.
+tags: [debug]
+context:
+  scaffold_script: scaffold.sh

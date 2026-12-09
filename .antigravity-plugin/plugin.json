@@ -1,0 +1,18 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "tasalio",
+  "displayName": "Tasalio",
+  "version": "0.1.0",
+  "description": "Error tracking, session replay, logs, traces, analytics and uptime checks. Your agent installs the SDK, reads what broke and opens a tested fix.",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Set up Tasalio in this project.",
+    "What broke after the last deploy?",
+    "Fix the error that hits the most users."
+  ],
+  "author": { "name": "Tasalio", "url": "https://tasalio.com" },
+  "homepage": "https://tasalio.com/docs/mcp",
+  "repository": "https://github.com/tasalio/agent",
+  "license": "MIT",
+  "keywords": ["error-tracking", "session-replay", "logs", "tracing", "product-analytics", "web-analytics", "uptime", "debugging"]
+}

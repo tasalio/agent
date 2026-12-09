@@ -1,0 +1,6 @@
+{
+  "name": "tasalio",
+  "owner": { "name": "Tasalio" },
+  "metadata": { "description": "Tasalio for Cursor: the skills, a rule and the MCP connection." },
+  "plugins": [{ "name": "tasalio", "source": "./" }]
+}

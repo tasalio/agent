@@ -1,0 +1,12 @@
+{
+  "name": "tasalio",
+  "interface": { "displayName": "Tasalio" },
+  "plugins": [
+    {
+      "name": "tasalio",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}

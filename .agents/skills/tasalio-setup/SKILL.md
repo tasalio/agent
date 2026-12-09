@@ -1,0 +1,98 @@
+---
+name: tasalio-setup
+description: "Set up Tasalio in this codebase: error tracking, session replay, logs, traces, product and web analytics, and uptime checks. Detects the stack, installs the right SDK through the Tasalio install guide, proves an error and an event arrive, and says where each environment variable goes. Use when asked to install, set up, add, audit or extend Tasalio, or to add error tracking, analytics, replay, logs or tracing to an app."
+license: MIT
+---
+
+# Set up Tasalio
+
+Tasalio is error tracking, session replay, logs, traces, product and web analytics, and uptime
+checks in one place. The Tasalio server holds every fact: which SDK fits, its version, the file
+layout, the environment variable names. This flow holds the order and the judgement. Where the
+two differ, the server's guide wins.
+
+Tool names carry a prefix that differs by client (`mcp__tasalio__list_projects`,
+`tasalio:list_projects`). Match on the end of the name.
+
+## 1. Check the connection
+
+Call `list_projects`.
+If no Tasalio tool answers, or one asks for sign-in, follow the `tasalio-connect` skill and come back.
+Never ask for a key to paste.
+
+No codebase open (a chat, a phone)? Call `get_install_guide` and follow its part for that. Do not
+describe an install you did not do.
+
+## 2. Look before you write
+
+Change nothing yet. In one pass:
+
+- Call `get_setup_status` for the project, to see what already arrives.
+- Find the stack: where code runs (browser, mobile app, server, or several), the framework and the build.
+  `references/frameworks.md` has the order to check in: the most specific framework wins.
+- Look for what is there already: search the dependency manifests and the source for `tasalio`,
+  and for another error or analytics SDK.
+
+Then tell the person in two or three lines what you found and what you will install where, and
+wait for a yes. Skip the wait only when they already named the stack and the project.
+
+An existing Tasalio init is never rewritten: extend it or leave it. Two inits for one side means
+stop and ask which one stays. Another vendor's SDK stays unless the person says to remove it.
+`references/existing-sdks.md` says how each one fits.
+
+## 3. Follow the guide
+
+Call `get_install_guide` with `project`. It opens with what the team picked for this project to
+collect: set up only that. Follow it from start to finish, in its layout: the packages, the setup
+file, the environment, identify, a `define_event` for each event you add, `set_project_notes`, and
+the block for `AGENTS.md`.
+
+- Keys come from `get_project_keys` and go into the environment, never into source.
+- Ask before adding session replay, logs, source maps or monitors the person did not ask for.
+- If an install command fails (a package not found, a version conflict), stop and say so with the
+  exact error. Never write your own client in place of a package the guide names.
+
+## 4. Prove it through the real app
+
+Follow `references/verify.md`. In short:
+- Add a temporary trigger to the real app (a route, a button, a command) that throws an error
+  whose message carries a unique marker, such as `tasalio-check-` and eight random characters.
+  It goes through the app's own init, never a standalone script.
+- Run the app the way it runs in development, hit the trigger, and do one tracked action.
+- Poll `list_issues` with the marker as the search every 15 seconds, for up to 2 minutes. When it
+  arrives, call `get_issue` and quote back the title, the in-app file and line, the release and the
+  environment.
+- If it never arrives, `get_setup_status` names the gap. Fix, send again, check again.
+- Then work down `get_setup_status` until errors, events and identified users are ok, and remove
+  the trigger.
+
+Never say data arrived unless a tool showed it.
+
+## 5. Hand over
+
+End with the guide's handover: what you installed where, what is tracked, what
+`get_setup_status` says, and every environment variable with where it goes locally, in production
+and in CI.
+
+Then offer at most three next steps, chosen from what the project collects and what is still
+missing. Offer them; do not start them.
+Good candidates: `tasalio-fix-new-errors` (new errors fixed as pull requests on a schedule),
+`tasalio-releases-sourcemaps` (readable browser stack traces), `tasalio-session-replay`, `tasalio-logs-traces`,
+`tasalio-web-analytics`, `tasalio-instrument-events`.
+
+## Before you finish
+
+Read your own diff once (`git diff`, and `git status` for new files), then check:
+
+- No key value sits in source, a committed file, a client bundle or this conversation. Secrets live
+  only in the build or host environment. You checked one was set without printing it.
+- Each side has one Tasalio init, and any init that was there before is unchanged.
+- Each `track()` call you added or renamed has its `define_event` in the same change.
+- No `catch` you added or touched swallows an error without capturing or rethrowing it.
+- A server route, job or worker you added keeps the request's trace and log context, as the guide
+  describes.
+- Test routes, thrown test errors and markers you added are gone, or you said why one stays.
+- You changed nothing in Tasalio (issue status, settings, alerts, monitors) that the person did not
+  ask for.
+
+Say in one line what you checked. If you changed no code, say that instead.

@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+// Writes skills/*/SKILL.md, .agents/skills/tasalio-*/ and prompts.json from templates/.
+//   node scripts/build.mjs                                   write
+//   node scripts/build.mjs --check                           fail if anything is stale or the repo holds a fact the server owns
+//   node scripts/build.mjs --clients <clients.ts> --mcp <mcp.ts>   also regenerate the connect skill's host list from the app's source
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, relative } from 'node:path';
+import { parseArgs } from 'node:util';
+
+const root = join(dirname(new URL(import.meta.url).pathname), '..');
+const { values: opts } = parseArgs({ options: { check: { type: 'boolean' }, clients: { type: 'string' }, mcp: { type: 'string' } } });
+const read = (p) => readFileSync(join(root, p), 'utf8');
+const flows = JSON.parse(read('templates/flows.json'));
+const finish = read('templates/_finish.md').trimEnd();
+const skillNames = flows.filter((f) => f.skill).map((f) => f.skill);
+
+const render = (template, side) => {
+  const other = side === 'skill' ? 'prompt' : 'skill';
+  return template
+    .replace(new RegExp(`<!--${other}-->\\n?[\\s\\S]*?<!--/${other}-->\\n?`, 'g'), '')
+    .replace(new RegExp(`<!--/?${side}-->\\n?`, 'g'), '')
+    .replace('<!--finish-->', finish)
+    .replace(/\n{3,}/g, '\n\n')
+    .trimEnd() + '\n';
+};
+
+const standalone = (text) =>
+  text.replace(new RegExp(`\`(${skillNames.join('|')})\``, 'g'), '`tasalio-$1`');
+
+const frontmatter = (name, description, internal) =>
+  ['---', `name: ${name}`, `description: ${JSON.stringify(description)}`, 'license: MIT',
+    ...(internal ? ['metadata:', '  internal: "true"'] : []), '---', ''].join('\n');
+
+const listFiles = (dir) =>
+  existsSync(dir) ? readdirSync(dir, { recursive: true }).map(String).filter((f) => statSync(join(dir, f)).isFile()) : [];
+
+const out = new Map();
+const prompts = [];
+for (const flow of flows) {
+  const template = read(`templates/${flow.skill ?? flow.prompt.name}.md`);
+  if (flow.skill) {
+    const body = render(template, 'skill');
+    out.set(`skills/${flow.skill}/SKILL.md`, frontmatter(flow.skill, flow.description, true) + '\n' + body);
+    const dir = `.agents/skills/tasalio-${flow.skill}`;
+    out.set(`${dir}/SKILL.md`, frontmatter(`tasalio-${flow.skill}`, flow.description, false) + '\n' + standalone(body));
+    for (const f of listFiles(join(root, 'skills', flow.skill, 'references'))) {
+      out.set(`${dir}/references/${f}`, standalone(read(`skills/${flow.skill}/references/${f}`)));
+    }
+  }
+  if (flow.prompt) prompts.push({ ...flow.prompt, text: render(template, 'prompt').replace(/^# .*\n\n/, '') });
+}
+out.set('prompts.json', JSON.stringify(prompts, null, 2) + '\n');
+
+if (opts.clients) {
+  const hosts = await hostsFromApp(opts.clients, opts.mcp);
+  out.set('skills/connect/references/hosts.md', hosts);
+  out.set('.agents/skills/tasalio-connect/references/hosts.md', hosts);
+}
+
+const problems = [];
+if (opts.check) {
+  for (const [path, text] of out) {
+    if (!existsSync(join(root, path)) || read(path) !== text) problems.push(`${path} is stale: run node scripts/build.mjs`);
+  }
+  for (const f of listFiles(join(root, '.agents/skills'))) {
+    if (!out.has(`.agents/skills/${f}`)) problems.push(`.agents/skills/${f} is not generated: delete it`);
+  }
+  problems.push(...factsTheServerOwns(), ...manifestDrift());
+} else {
+  rmSync(join(root, '.agents/skills'), { recursive: true, force: true });
+  for (const [path, text] of out) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  }
+}
+if (problems.length) {
+  console.error(problems.join('\n'));
+  process.exit(1);
+}
+console.log(opts.check ? 'ok' : `wrote ${out.size} files`);
+
+function factsTheServerOwns() {
+  // The server's guide names packages, versions, variables and scopes; a skill that repeats one drifts.
+  const rules = [
+    [/@tasalio\//, 'a package name'],
+    [/\bTASALIO_[A-Z_]+/, 'an environment variable name'],
+    [/\bmcp:(read|write)\b/, 'an OAuth scope'],
+    [/\btsl_[a-z]+_/, 'a key prefix'],
+    [/\bv?\d+\.\d+\.\d+\b/, 'a version'],
+    [/\b(npm|pnpm|yarn|bun) (add|install|i) |composer require|pip install|gem install|bundle add|go get |cargo add/, 'an install command'],
+  ];
+  const generatedFromApp = /connect\/references\/hosts\.md$/;
+  const files = ['templates', 'skills', '.agents/skills']
+    .flatMap((d) => listFiles(join(root, d)).map((f) => `${d}/${f}`))
+    .filter((f) => f.endsWith('.md') && !generatedFromApp.test(f))
+    .concat('prompts.json');
+  const found = [];
+  for (const f of files) {
+    read(f).split('\n').forEach((line, i) => {
+      for (const [re, what] of rules) if (re.test(line)) found.push(`${f}:${i + 1}: ${what} belongs to the server's guide: ${line.trim().slice(0, 100)}`);
+    });
+  }
+  return found;
+}
+
+function manifestDrift() {
+  const json = (p) => JSON.parse(read(p));
+  const claude = json('.claude-plugin/plugin.json');
+  const versions = {
+    '.claude-plugin/plugin.json': claude.version,
+    'plugin.json': json('plugin.json').version,
+    '.cursor-plugin/plugin.json': json('.cursor-plugin/plugin.json').version,
+    '.antigravity-plugin/plugin.json': json('.antigravity-plugin/plugin.json').version,
+    'gemini-extension.json': json('gemini-extension.json').version,
+    'server.json': json('server.json').version,
+  };
+  const urls = {
+    '.mcp.json': json('.mcp.json').mcpServers.tasalio.url,
+    'mcp.json': json('mcp.json').mcpServers.tasalio.url,
+    'mcp_config.json': json('mcp_config.json').mcpServers.tasalio.url,
+    'gemini-extension.json': json('gemini-extension.json').mcpServers.tasalio.httpUrl,
+    'server.json': json('server.json').remotes[0].url,
+  };
+  const found = [];
+  for (const [f, v] of Object.entries(versions)) if (v !== claude.version) found.push(`${f}: version ${v}, .claude-plugin/plugin.json has ${claude.version}`);
+  for (const [f, u] of Object.entries(urls)) if (u !== urls['.mcp.json']) found.push(`${f}: MCP address ${u}, .mcp.json has ${urls['.mcp.json']}`);
+  return found;
+}
+
+async function hostsFromApp(clientsPath, mcpPath) {
+  if (!mcpPath) throw new Error('--clients needs --mcp <path to the app lib that exports MCP_URL>');
+  const tmp = mkdtempSync(join(tmpdir(), 'tasalio-clients-'));
+  try {
+    writeFileSync(join(tmp, 'mcp.ts'), readFileSync(mcpPath, 'utf8').replace(/import\.meta\.env\.\w+/g, 'undefined'));
+    writeFileSync(join(tmp, 'clients.ts'), readFileSync(clientsPath, 'utf8').replace(/from '~\/lib\/mcp'/, "from './mcp.ts'"));
+    const { AGENT_CLIENTS } = await import(join(tmp, 'clients.ts'));
+    const { MCP_URL } = await import(join(tmp, 'mcp.ts'));
+    return renderHosts(AGENT_CLIENTS, MCP_URL);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+function renderHosts(clients, url) {
+  const step = (s, i) => {
+    const lines = [`${i + 1}. ${s.text}`];
+    if (s.link) lines.push(`   ${s.link.label}: <${s.link.href}>`);
+    if (s.code) lines.push('', '   ```' + (s.lang ?? ''), ...s.code.split('\n').map((l) => `   ${l}`), '   ```');
+    return lines.join('\n');
+  };
+  const steps = (list) => list.map(step).join('\n');
+  const parts = [
+    '# Connecting each agent',
+    '',
+    `Generated from the Tasalio app's own list of clients by \`scripts/build.mjs --clients\`; do not edit by hand. The address for every client is \`${url}\`.`,
+  ];
+  for (const c of clients) {
+    parts.push('', `## ${c.label}`, '', `${c.detail}. ${c.kind === 'chat' ? 'A chat: it cannot edit code, so it hands the person the lines to add.' : 'A coding agent.'}`);
+    parts.push('', `**Sign in:** ${c.signIn}`);
+    if (c.plugin?.length) parts.push('', '**With the Tasalio plugin:**', '', steps(c.plugin));
+    parts.push('', `**${c.plugin?.length ? 'Without the plugin' : 'Add the server'}:**`, '', steps(c.steps(url)));
+    parts.push('', `**Then:** ${step(c.setup, 0).replace(/^1\. /, '')}`);
+  }
+  return parts.join('\n') + '\n';
+}

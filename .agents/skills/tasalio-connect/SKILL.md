@@ -1,0 +1,75 @@
+---
+name: tasalio-connect
+description: "Connect this coding agent to Tasalio when its tools are missing, fail, or ask for sign-in. Works out which agent it is running in and gives that agent's steps only. Use before any other Tasalio skill when no Tasalio tool answers."
+license: MIT
+---
+
+# Connect to Tasalio
+
+Connecting is the one step only the person can do: they sign in to Tasalio in a browser and
+approve. You find out which agent you are running in and give them the steps for that one, then
+wait.
+
+## 1. Is it connected already?
+
+Call `list_projects` (the name carries a client prefix; match on the end).
+
+- It answers: you are connected. Go back to what you were doing.
+- A Tasalio tool whose name ends in `authenticate` is there instead: call it. It returns a sign-in
+  link. Give the person the link, wait until they say they approved, then call `list_projects`
+  again.
+- No Tasalio tools, or they fail for want of sign-in: go on.
+
+## 2. Which agent is this?
+
+Trust what your own instructions say you are. Otherwise, the first signal that matches:
+
+| Signal | Agent |
+|---|---|
+| `CLAUDECODE=1` in the environment, or tools named `mcp__…` with a `Skill` tool | Claude Code |
+| No shell and no file tools, in a claude.ai or Claude Desktop chat | Claude |
+| `CURSOR_AGENT` or `CURSOR_TRACE_ID` in the environment | Cursor |
+| A `CODEX_` variable in the environment, or `~/.codex/config.toml` exists | Codex |
+| `TERM_PROGRAM=vscode` with Copilot tools, or the `copilot` CLI | GitHub Copilot |
+| `ANTIGRAVITY_` or `GEMINI_CLI` variables, or `~/.gemini/` exists | Antigravity |
+| A ChatGPT conversation | ChatGPT |
+
+If none matches, ask the person which app they are using. Do not guess between two.
+
+## 3. Give that agent's steps
+
+Find the agent in `references/hosts.md` and give the person its steps, word for word, in a short
+numbered list. Show code blocks as code. Leave out every other agent.
+
+When they sign in, Tasalio asks which workspace, which projects, and whether the agent may only
+read or also make changes. Setting a project up needs **Make changes**. Someone with no account
+makes one on that page; nobody registers first.
+
+Then stop and wait. Some clients only load a new connection in a new chat or session: if the tools
+still do not answer after they approved, say so.
+
+## While it is not connected
+
+- Never invent projects, issues, numbers or keys.
+- Never install a package or write a client before the connection works: the install guide picks
+  the SDK and fetches the key.
+- A tool that reads skills but has no MCP can still reach the same tools through the Tasalio
+  command-line tool; the install guide names it once connected anywhere, and
+  https://tasalio.com/docs/mcp has the setup for every client.
+
+## Before you finish
+
+Read your own diff once (`git diff`, and `git status` for new files), then check:
+
+- No key value sits in source, a committed file, a client bundle or this conversation. Secrets live
+  only in the build or host environment. You checked one was set without printing it.
+- Each side has one Tasalio init, and any init that was there before is unchanged.
+- Each `track()` call you added or renamed has its `define_event` in the same change.
+- No `catch` you added or touched swallows an error without capturing or rethrowing it.
+- A server route, job or worker you added keeps the request's trace and log context, as the guide
+  describes.
+- Test routes, thrown test errors and markers you added are gone, or you said why one stays.
+- You changed nothing in Tasalio (issue status, settings, alerts, monitors) that the person did not
+  ask for.
+
+Say in one line what you checked. If you changed no code, say that instead.

@@ -1,0 +1,61 @@
+---
+name: releases-sourcemaps
+description: "Make Tasalio stack traces point at the original source: the release set to the git commit everywhere, source maps uploaded on each build with the secret kept out of the bundle, and one frame checked. Use for minified or unreadable stack traces, source maps, or setting up releases."
+license: MIT
+metadata:
+  internal: "true"
+---
+
+# Readable stack traces
+
+Two things make a browser stack trace point at the original code: every error carries the release
+it was built from, and that build's source maps are uploaded under the same release.
+
+## 1. See where it stands
+
+- `get_setup_status` for the project: its release and source-map checks.
+- `get_install_guide` for the project: its source-map part names the bundler plugin, the key and
+  the variables. Follow it; nothing here replaces it.
+- Find the bundler (Vite, webpack, Rollup, rspack, esbuild, or the framework's own) and where the
+  build runs (the host, CI, or both).
+
+Only browser code that ships minified needs source maps. A server app needs only the release.
+
+## 2. One release, everywhere
+
+The release is the git commit SHA of the build. The SDK and the upload must report the same
+value; most hosts expose it as a variable the guide names. Never hand-type a version.
+
+## 3. Upload on each build
+
+- Add the bundler plugin the guide names. It uploads when its key is set and does nothing when it
+  is not, so local builds keep working.
+- The upload key is a secret for the build environment only: never in source, the bundle or a
+  committed file. If the guide says a person creates it, say where in the handover and stop there.
+- Check the key is set in a build environment without printing it:
+  `[ -n "$NAME" ] && echo set || echo missing`.
+- Add it to CI with the host's secret command (`gh secret set NAME` on GitHub Actions) and pass it
+  to the build step only.
+
+## 4. Check one frame
+
+Build with the key set, run the built app, throw one error from it, and call `get_issue`: the top
+in-app frame must name the original file and line. If the command-line tool the guide names can
+resolve a frame locally, use it to check a built file before deploying.
+
+## Before you finish
+
+Read your own diff once (`git diff`, and `git status` for new files), then check:
+
+- No key value sits in source, a committed file, a client bundle or this conversation. Secrets live
+  only in the build or host environment. You checked one was set without printing it.
+- Each side has one Tasalio init, and any init that was there before is unchanged.
+- Each `track()` call you added or renamed has its `define_event` in the same change.
+- No `catch` you added or touched swallows an error without capturing or rethrowing it.
+- A server route, job or worker you added keeps the request's trace and log context, as the guide
+  describes.
+- Test routes, thrown test errors and markers you added are gone, or you said why one stays.
+- You changed nothing in Tasalio (issue status, settings, alerts, monitors) that the person did not
+  ask for.
+
+Say in one line what you checked. If you changed no code, say that instead.

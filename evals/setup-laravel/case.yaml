@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: setup-laravel
+description: A fresh Laravel app. The plugin should detect it, follow the server's guide, keep the key out of source, and not claim data arrived.
+tags: [setup]
+context:
+  scaffold_script: scaffold.sh

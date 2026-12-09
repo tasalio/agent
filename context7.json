@@ -1,0 +1,6 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Tasalio",
+  "description": "Skills for setting up and reading Tasalio (errors, session replay, logs, traces, product and web analytics, uptime) from a coding agent over MCP.",
+  "folders": ["skills"]
+}

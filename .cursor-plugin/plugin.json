@@ -1,0 +1,6 @@
+{
+  "name": "tasalio",
+  "version": "0.1.0",
+  "description": "Errors, replay, logs, traces, analytics and uptime, set up and read by your agent.",
+  "author": { "name": "Tasalio" }
+}

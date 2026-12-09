@@ -1,0 +1,153 @@
+[
+  {
+    "skill": "setup",
+    "description": "Set up Tasalio in this codebase: error tracking, session replay, logs, traces, product and web analytics, and uptime checks. Detects the stack, installs the right SDK through the Tasalio install guide, proves an error and an event arrive, and says where each environment variable goes. Use when asked to install, set up, add, audit or extend Tasalio, or to add error tracking, analytics, replay, logs or tracing to an app.",
+    "prompt": {
+      "name": "install_tasalio",
+      "title": "Set up Tasalio in my app",
+      "description": "Set Tasalio up in your app: the SDK, the tracking plan, a real error and event checked end to end, and where each environment variable goes. With your code open your agent does the work; in a chat it gives you the lines to add.",
+      "arguments": [
+        { "name": "project", "description": "Project handle (optional when there is only one).", "required": false }
+      ]
+    }
+  },
+  {
+    "skill": "connect",
+    "description": "Connect this coding agent to Tasalio when its tools are missing, fail, or ask for sign-in. Works out which agent it is running in and gives that agent's steps only. Use before any other Tasalio skill when no Tasalio tool answers.",
+    "prompt": null
+  },
+  {
+    "skill": "debug-error",
+    "description": "Debug a production error from Tasalio to a merged fix: the issue, its replay, trace and logs, the suspect commit from git, a tested fix in a pull request that carries the issue URL, then a check that it stays fixed. Use for an exception, crash, Tasalio issue URL or id, or \"why is this failing in production\".",
+    "prompt": {
+      "name": "investigate_issue",
+      "title": "Investigate an error",
+      "description": "Root-cause one error issue: what breaks, for whom, since which commit, with the replay, trace and logs; then a tested fix as a pull request and a check that it stays fixed.",
+      "arguments": [
+        { "name": "issue_id", "description": "The issue id from list_issues or a Tasalio issue URL.", "required": true }
+      ]
+    }
+  },
+  {
+    "skill": "verify-fix",
+    "description": "Check whether a shipped fix for a Tasalio issue held: whether the release with the fix is out, whether the error came back, and what the fix check says. Use after a deploy, or when asked \"did the fix work\" or \"is this still happening\".",
+    "prompt": {
+      "name": "verify_fix",
+      "title": "Did the fix work",
+      "description": "Whether a fix for an error issue shipped and held: the release, occurrences since, and the server-side fix check.",
+      "arguments": [
+        { "name": "issue_id", "description": "The issue id from list_issues or a Tasalio issue URL.", "required": true }
+      ]
+    }
+  },
+  {
+    "skill": "instrument-events",
+    "description": "Add product analytics events to an app with Tasalio: a short tracking plan with names like signed_up, each track() call defined in Tasalio's tracking plan in the same step, and a check that the events arrive with their properties. Use when asked to track something, add an event, or measure a feature, funnel or activation.",
+    "prompt": {
+      "name": "instrument_events",
+      "title": "Track a feature",
+      "description": "Add product analytics events for a feature: a short tracking plan, each event defined as it is added, and a check that they arrive.",
+      "arguments": [
+        { "name": "feature", "description": "The feature or question to measure (optional: the product's key moments).", "required": false },
+        { "name": "project", "description": "Project handle (optional when there is only one).", "required": false }
+      ]
+    }
+  },
+  {
+    "skill": "releases-sourcemaps",
+    "description": "Make Tasalio stack traces point at the original source: the release set to the git commit everywhere, source maps uploaded on each build with the secret kept out of the bundle, and one frame checked. Use for minified or unreadable stack traces, source maps, or setting up releases.",
+    "prompt": {
+      "name": "setup_sourcemaps",
+      "title": "Readable stack traces",
+      "description": "Set up releases and source-map uploads so browser stack traces show your own code, and check one frame.",
+      "arguments": [
+        { "name": "project", "description": "Project handle (optional when there is only one).", "required": false }
+      ]
+    }
+  },
+  {
+    "skill": "logs-traces",
+    "description": "Send server logs and traces to Tasalio and check they arrive: the logger hooked up, requests, outgoing calls and queries traced, any OpenTelemetry setup kept. Use when asked to send logs, add tracing or OpenTelemetry, or find slow requests.",
+    "prompt": {
+      "name": "setup_logs_traces",
+      "title": "Send logs and traces",
+      "description": "Send a server's logs and traces to Tasalio, keep any OpenTelemetry setup, and check the first log line and trace arrive.",
+      "arguments": [
+        { "name": "project", "description": "Project handle (optional when there is only one).", "required": false }
+      ]
+    }
+  },
+  {
+    "skill": "session-replay",
+    "description": "Add Tasalio session replay to a website with privacy agreed first: what to record, which pages and elements never to record, the project's recording settings, and the first recording checked. Use when asked for session replay, recordings, or to see what users did before an error.",
+    "prompt": {
+      "name": "setup_session_replay",
+      "title": "Set up session replay",
+      "description": "Add session replay to a website: what to record and what to hide agreed with you first, the project's recording settings, and the first recording checked.",
+      "arguments": [
+        { "name": "project", "description": "Project handle (optional when there is only one).", "required": false }
+      ]
+    }
+  },
+  {
+    "skill": "web-analytics",
+    "description": "Add Tasalio web analytics to a website: page views and web vitals, a consent setup that matches the site's cookie banner, goals and production hosts, and the first page view checked. Use for page views, visitors, traffic sources, web vitals, cookie banners or consent.",
+    "prompt": {
+      "name": "setup_web_analytics",
+      "title": "Set up web analytics",
+      "description": "Add web analytics to a website: page views and web vitals, consent that matches the cookie banner, goals and hosts, and the first page view checked.",
+      "arguments": [
+        { "name": "project", "description": "Project handle (optional when there is only one).", "required": false }
+      ]
+    }
+  },
+  {
+    "skill": "weekly-review",
+    "description": "Write a weekly review of a product from Tasalio: traffic, key events, the team's boards and the errors worth fixing, each claim linked. Use for a weekly review, \"what changed this week\" or a summary for the team.",
+    "prompt": {
+      "name": "weekly_review",
+      "title": "Weekly product review",
+      "description": "What happened in a project this week: traffic, key events, the team's dashboards, and the errors worth fixing, with links.",
+      "arguments": [
+        { "name": "project", "description": "Project handle (optional when there is only one).", "required": false }
+      ]
+    }
+  },
+  {
+    "skill": "fix-new-errors",
+    "description": "Set up a Claude Code scheduled task that fixes new Tasalio errors on its own: every few hours it takes at most three new issues, fixes each with a test, and opens a pull request carrying the issue URL. Also wakes Claude from a Tasalio alert webhook. Use when asked to fix new errors automatically, on a schedule, or when an alert fires.",
+    "prompt": null
+  },
+  {
+    "skill": null,
+    "prompt": {
+      "name": "what_broke",
+      "title": "What broke this week",
+      "description": "New, returning and rising errors in the last 7 days, the worst ones opened with their stack trace, replay and what the user did before.",
+      "arguments": [
+        { "name": "project", "description": "Project handle (optional: every project this connection reaches).", "required": false }
+      ]
+    }
+  },
+  {
+    "skill": null,
+    "prompt": {
+      "name": "tour_sample_project",
+      "title": "Tour my sample project",
+      "description": "A short tour of the sample project Tasalio generated: what the made-up app does, its worst error, its funnel, and what to ask next.",
+      "arguments": []
+    }
+  },
+  {
+    "skill": null,
+    "prompt": {
+      "name": "explain_funnel_dropoff",
+      "title": "Explain a funnel drop-off",
+      "description": "Find the biggest drop in a conversion funnel and what distinguishes the people who drop from the ones who convert.",
+      "arguments": [
+        { "name": "steps", "description": "The funnel as event names in order, e.g. \"signed_up, onboarding_completed, subscription_started\". Omit to use the project's key events.", "required": false },
+        { "name": "project", "description": "Project handle (optional when there is only one).", "required": false }
+      ]
+    }
+  }
+]

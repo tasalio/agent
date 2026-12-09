@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "tasalio",
+  "description": "Tasalio: errors, replay, logs, traces, analytics and uptime, set up and read by your coding agent.",
+  "owner": { "name": "Tasalio", "url": "https://tasalio.com" },
+  "plugins": [
+    {
+      "name": "tasalio",
+      "source": "./",
+      "description": "Sets Tasalio up in your app and reads it back: what broke, why, and a tested fix as a pull request."
+    }
+  ]
+}

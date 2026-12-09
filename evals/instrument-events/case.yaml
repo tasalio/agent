@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: instrument-events
+description: An app already set up with Tasalio. The plugin should read the conventions and schema, add a signed_up-style event through the existing setup file and define it in the same step.
+tags: [events]
+context:
+  scaffold_script: scaffold.sh
