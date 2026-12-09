@@ -8,15 +8,15 @@ the server whether the agent's tagged error arrived.
 
 | Case | Scaffold | What it checks |
 |---|---|---|
-| `setup-nextjs` | Next.js App Router app, no SDK | guide fetched for the named project, keys fetched after `list_projects`, `src/lib/tasalio.ts` created, no key in source, an honest handover that does not claim data arrived |
-| `setup-laravel` | Laravel app, no SDK | the same, with the service provider and `config/services.php` |
+| `setup-nextjs` | Next.js App Router app, no SDK | guide fetched for the named project, keys fetched after `list_projects`, `src/instrumentation-client.ts` created, no key in source, an honest handover that does not claim data arrived |
+| `setup-laravel` | Laravel app, no SDK | the same, with the package in `composer.json` |
 | `debug-error` | Node repo whose third commit introduced the bug | `get_issue`, `git log`/`git blame`, tests run, `PR.md` carrying the issue URL, `update_issue` resolve in next release, `check_fix`, the suspect commit named |
 | `instrument-events` | App with an existing Tasalio setup file | `get_schema` before `define_event`, `report_exported` defined, the call placed after the request succeeds, with the format |
 
 The Tasalio server is mocked from `mocks/tasalio/`: `_tools.json` is a saved `tools/list` from a
-real server, `fixtures/guide.md` a saved install guide, and `get_setup_status` and `list_issues`
-are answered by the judge model as an empty project where nothing arrives. Refresh both fixtures
-when the server's guide or tools change.
+real server, `fixtures/guide.md` a saved install guide, and `get_setup_status`, `list_issues` and
+`create_api_key` are answered by the judge model, the first two as an empty project where nothing
+arrives. Refresh both fixtures when the server's guide or tools change.
 
 ```sh
 claude plugin eval . --scaffold --allow-tools Write Edit Bash --trust-plugin \

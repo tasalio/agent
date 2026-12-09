@@ -1030,7 +1030,7 @@
   {
    "name": "create_project",
    "title": "Create project",
-   "description": "Create a project in this workspace: one per app or site that sends data, never one per environment. Only when the person asked for a new project, or agreed when you proposed it; check list_projects first, since the app may already have one. Returns its handle, its write key and the install guide.",
+   "description": "Create a project in this workspace: one per app or site that sends data, never one per environment. Only when the person asked for a new project, or agreed when you proposed it; check list_projects first, since the app may already have one. Returns its handle, its public key and the install guide.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1046,6 +1046,12 @@
        "BROWSER",
        "NODE",
        "PHP",
+       "PYTHON",
+       "RUBY",
+       "GO",
+       "RUST",
+       "FLUTTER",
+       "REACT_NATIVE",
        "SENTRY",
        "BUGSNAG",
        "OTHER"
@@ -1627,7 +1633,7 @@
   {
    "name": "get_install_guide",
    "title": "Get install guide",
-   "description": "The step-by-step guide for setting Tasalio up in the app you are working in: which SDK fits the stack (with current versions), the recommended file layout and environment variables, defining the tracking plan as you add events, proving it with get_setup_status, and the handover telling the person where each variable goes. Call this first when asked to install, set up or audit Tasalio, and follow it. It ends with Tasalio's conventions (event and property naming, descriptions, how an event changes, releases and environments, identifying users and connecting the browser visit to the server); pass section \"conventions\" for those alone before adding or changing a track() call in an app that is already set up.",
+   "description": "The step-by-step guide for setting Tasalio up in the app you are working in: which SDK fits the stack, the recommended file layout and environment variables, defining the tracking plan as you add events, proving it with get_setup_status, and the handover telling the person where each variable goes. Call this first when asked to install, set up or audit Tasalio, and follow it. It ends with Tasalio's conventions (event and property naming, descriptions, how an event changes, releases and environments, identifying users and connecting the browser visit to the server); pass section \"conventions\" for those alone before adding or changing a track() call in an app that is already set up.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1741,7 +1747,7 @@
   {
    "name": "get_project_keys",
    "title": "Get project keys",
-   "description": "The keys installing Tasalio needs: the project's public key (TASALIO_KEY in a browser or mobile app) with the ingest host, the secret key (TASALIO_KEY on a server), the Sentry-compatible DSN and the Bugsnag-compatible endpoints, and whether a source-map upload key (TASALIO_CLI_KEY, a secret) exists, with each key's id. That secret is never returned here: create_api_key makes or rotates one and shows it once. Needs a connection that may make changes, held by a member or above.",
+   "description": "The keys installing Tasalio needs: the project's public key (TASALIO_KEY in a browser or mobile app) with the ingest host, the Sentry-compatible DSN and the Bugsnag-compatible endpoints, and whether a secret key (TASALIO_KEY on a server) and a source-map upload key (TASALIO_CLI_KEY, a secret) exist, with each key's id. A secret's value is never returned here: create_api_key makes or rotates one and shows it once. Needs a connection that may make changes, held by a member or above.",
    "inputSchema": {
     "type": "object",
     "properties": {
