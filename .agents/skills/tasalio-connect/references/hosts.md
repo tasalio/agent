@@ -127,7 +127,21 @@ VS Code and Copilot CLI. A coding agent.
 
 **Sign in:** Copilot opens Tasalio in the browser; approve it there.
 
-**Add the server:**
+**With the Tasalio plugin:**
+
+1. In Copilot CLI, add the Tasalio marketplace and install the plugin.
+
+   ```bash
+   copilot plugin marketplace add tasalio/agent
+   copilot plugin install tasalio@tasalio
+   ```
+2. In VS Code, add the server from your terminal.
+
+   ```bash
+   code --add-mcp '{"name":"tasalio","type":"http","url":"https://mcp.tasalio.com/mcp"}'
+   ```
+
+**Without the plugin:**
 
 1. In VS Code, add the server from your terminal.
 
@@ -149,11 +163,24 @@ VS Code and Copilot CLI. A coding agent.
 
 ## Antigravity
 
-Google, replaces Gemini CLI. A coding agent.
+Google, and Gemini CLI. A coding agent.
 
 **Sign in:** Approve Tasalio in the browser, then paste the code it shows into Antigravity’s Enter authorization code box.
 
-**Add the server:**
+**With the Tasalio plugin:**
+
+1. Install the plugin from your terminal. It adds the server and the skills.
+
+   ```bash
+   agy plugin install https://github.com/tasalio/agent
+   ```
+2. In Gemini CLI, install the extension instead.
+
+   ```bash
+   gemini extensions install https://github.com/tasalio/agent
+   ```
+
+**Without the plugin:**
 
 1. Add the server to ~/.gemini/config/mcp_config.json. The app and the agy CLI share it.
 
