@@ -5,9 +5,9 @@ Set Tasalio up in this app, for the Tasalio project {project}.
 
 <!--/prompt-->
 Tasalio is error tracking, session replay, logs, traces, product and web analytics, and uptime
-checks in one place. The Tasalio server holds every fact: which SDK fits, its version, the file
-layout, the environment variable names. This flow holds the order and the judgement. Where the
-two differ, the server's guide wins.
+checks in one place. The Tasalio server holds every fact: which SDK fits, the file layout, the
+environment variable names. This flow holds the order and the judgement. Where the two differ, the
+server's guide wins.
 
 Tool names carry a prefix that differs by client (`mcp__tasalio__list_projects`,
 `tasalio:list_projects`). Match on the end of the name.

@@ -64,9 +64,8 @@ Codex, Cursor, Copilot, Antigravity and Gemini CLI two things:
 | `weekly-review` | A linked weekly summary of a project |
 | `fix-new-errors` | A Claude Code scheduled task that fixes up to three new issues a run as tested pull requests, and a recipe to wake Claude from a Tasalio alert |
 
-The skills hold the workflow; the Tasalio server holds every fact (packages, versions, variable
-names, file layout) and serves it through `get_install_guide`, so a new SDK release needs no plugin
-update.
+The skills hold the workflow; the Tasalio server holds every fact (packages, variable names, file
+layout) and serves it through `get_install_guide`, so a new SDK release needs no plugin update.
 
 ## Install
 
