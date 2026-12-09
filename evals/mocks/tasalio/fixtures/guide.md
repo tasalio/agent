@@ -99,7 +99,7 @@ packages exist.
 
 **A language with no package** (Elixir, Java, .NET, anything): write a small client against
 the wire contract at https://tasalio.com/api.md — `POST /v1/batch` for events, `POST /v1/errors` for
-exceptions, the key in `X-Tasalio-Key`, and every cap stated in that page (machine-readable at
+exceptions, the key as `Authorization: Bearer <key>`, and every cap stated in that page (machine-readable at
 https://tasalio.com/limits.json). Keep
 it to one file, batch and retry as the contract says, and prove it with `get_setup_status` like any
 SDK. Read each published package's README on its registry for the full API; don't guess option

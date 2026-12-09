@@ -15,7 +15,7 @@ Bugsnag-compatible endpoints, for an app that already runs a Bugsnag SDK (errors
 ## Secret key (servers only)
 One is active ("Secret", id 2, created 2026-12-01, never used). Its value is kept only as a hash, so it is never shown here. For a server SDK, get a value from create_api_key: `rotate` with this id when the key was never used or you can update every server that holds it (the old value stops after 24 hours), otherwise scope otlp for a second key beside it.
 A Tasalio server SDK takes it as TASALIO_KEY in the server's environment and sends errors, events, logs and traces with it. It can only send data. Write the value create_api_key returns straight into the gitignored env file or the host's secret store, and never repeat it in a reply, a browser bundle or a committed file.
-For an OpenTelemetry SDK: OTEL_EXPORTER_OTLP_ENDPOINT=https://in.tasalio.com, OTEL_EXPORTER_OTLP_HEADERS=X-Tasalio-Key=<that key>, OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf, OTEL_METRICS_EXPORTER=none. get_install_guide with section "logs" has each stack.
+For an OpenTelemetry SDK: OTEL_EXPORTER_OTLP_ENDPOINT=https://in.tasalio.com, OTEL_EXPORTER_OTLP_HEADERS=Authorization=Bearer%20<that key>, OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf, OTEL_METRICS_EXPORTER=none. get_install_guide with section "logs" has each stack.
 
 ## CLI key (secret, uploads source maps; only for browser code that ships minified)
 None exists. If this app needs one, create it with create_api_key (scope cli). It is shown once.
