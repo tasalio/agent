@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "tasalio",
   "displayName": "Tasalio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Error tracking, session replay, logs, traces, product and web analytics, and uptime checks that Claude sets up and reads. Run /tasalio:setup and Claude installs the SDK for your stack, proves a real error and event arrive, and says where each variable goes. Then ask what broke: Claude reads the stack trace, the replay and the trace, finds the suspect commit, and opens a tested pull request.",
   "author": {
     "name": "Tasalio",
