@@ -33,6 +33,7 @@ guards the route, `search_docs` with "uptime user agent" has what to allow.
 ## 3. Heartbeats
 
 Only the jobs the person named check in. Each has a handle, its name in Tasalio (`nightly-sync`).
+Wire each one where it is scheduled, in the repository, the first way that fits:
 
 - **A scheduler hook**, where the guide has one for this scheduler. It sends the job's own schedule
   and timezone, so the first run creates the heartbeat. It checks in only the jobs given a handle:
@@ -42,10 +43,12 @@ Only the jobs the person named check in. Each has a handle, its name in Tasalio 
 - **A job with no SDK** (a crontab line, a shell script): the Tasalio CLI around the command,
   `tasalio heartbeat <handle> --schedule "<cron>" -- <command>`.
 - **A job that can hold no key**: `create_monitor` with kind `heartbeat`, `schedule`, `timezone`
-  and `graceMinutes`; the job requests the ping URL the answer gives. That URL is a secret.
+  and `graceMinutes`; the job requests the ping URL the answer gives, read from its environment.
+  That URL is a secret.
 
 A check-in by handle needs the project's secret key where the job runs: `get_project_keys` says
-how to get one. It goes in the job's environment, never in source, a crontab or your reply.
+how to get one. It goes in the job's environment, never in source, a crontab or your reply. A key
+the person sets later is no reason to leave a job unwired.
 
 Each environment keeps its own state under one handle: staging going quiet never fails
 production, and an alert names the environment. Development and test send nothing, and must not:
