@@ -25,7 +25,7 @@ text.
 | Claude Code | Server instructions and upfront tool descriptions cut at 4,096 characters; deferred descriptions at 16,384; tool output warns above 10,000 tokens and stops at 25,000 by default (`MAX_MCP_OUTPUT_TOKENS`) | Skills name the tool and the argument that narrows a result |
 | Claude web and Desktop | Server instructions never reach the model; a tool whose `inputSchema` serializes to 16,384 characters or more is dropped silently; read-only tools run without asking, destructive ones ask every time | The untrusted-data rule is repeated in every skill and prompt that reads captured data |
 | Codex | root `plugin.json` (`extensions.com.openai`), `.agents/plugins/marketplace.json` | `mcp.json` | `skills/` | The directory upload is a ZIP from `scripts/package-openai.mjs`, which adds the OAuth endpoints OpenAI asks for |
-| VS Code Copilot (older models) | Every schema sent, 128 tools at most | The server's 72 tools fit |
+| VS Code Copilot (older models) | Every schema sent, 128 tools at most | The server's 90 tools fit |
 | OpenCode, Pi (Code Mode) | Catalog cuts each description to 120 characters | Same as Codex |
 | Claude Code routines | Hourly at the most often; 30 fires per routine and 100 per account an hour; the fire endpoint reads only `text` | `fix-new-errors` defaults to every 6 hours; the page-Claude recipe finds the alert itself |
 

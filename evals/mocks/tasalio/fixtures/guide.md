@@ -150,6 +150,9 @@ the framework itself: write no service provider, middleware or error handler of 
 | `TASALIO_HOST` | the ingest host | Only when `get_project_keys` says it is not the SDK default |
 | `TASALIO_ENABLED` | `false` | Switches the SDK off, for a test run. Laravel's `testing` and Symfony's `test` environments are off already |
 | `TASALIO_CLI_KEY` | the CLI key | Secret, build time only, never in a bundle or a committed file. Only for minified browser or React Native code |
+| `TASALIO_LOG_LEVEL` | `debug`, `info`, `warn`, `error` or `off` | Server only: the lowest log level sent, whatever logger is hooked. Unset, it is `info`. The `logLevel` option |
+| `TASALIO_HANDLE_SIGNALS` | `false` | Server only: for an app that shuts itself down and calls `close()`. Unset, the SDK flushes on `SIGTERM` and `SIGINT`. The `handleSignals` option |
+| `TASALIO_HEARTBEATS` | `true` or `false` | Server only: heartbeat check-ins. Unset, they are on, except in the environments `development`, `dev`, `local`, `test` and `testing`. The `heartbeats` option |
 
 Add every variable, without values, to `.env.example` (or the app's equivalent) so the next person
 sees it. Write `TASALIO_KEY` with its value into the gitignored local env file (`.env.local`,
@@ -170,7 +173,30 @@ sees it. Write `TASALIO_KEY` with its value into the gitignored local env file (
 - **Errors.** The SDKs capture uncaught errors. Add `captureException` where the app catches an
   error it still needs to know about, and never catch one just to report it.
 - **Logs and traces** come from the server SDK itself: `get_install_guide` with
-  `section: "logs"` says how for each stack.
+  `section: "logs"` says how for each stack. `logLevel` is the lowest level any hooked logger
+  sends: `info` unless set, and `off` sends none.
+- **Secrets are filtered by the SDK** before anything leaves the app, in errors, events, traits,
+  breadcrumbs, logs, spans, heartbeat output and replay. A value under a key such as `password`,
+  `token`, `secret`, `authorization` or `cookie` becomes `[Filtered]`, and so does anything shaped
+  like a private key, a JWT or a provider's API key. Request bodies, cookies, and a frame's
+  arguments and local variables are never sent. Add what only this app knows:
+  - `redactedKeys`: more key names, as words or patterns. It adds to the built-in list and never
+    replaces it. Rails' `filter_parameters`, Django's `sensitive_post_parameters`, Laravel's
+    `$dontFlash` and Symfony's form-login password parameter are read already.
+  - `redactValues`: literal strings of 8 bytes or more that must never leave, wherever they appear.
+  - `redactEnvValues` (servers, on unless set to false): the value of every environment variable
+    with a secret-looking name (`STRIPE_SECRET_KEY`, `DB_PASSWORD`) is filtered the same way. Leave
+    it on.
+  - `requestHeaders` (servers): a server sends seven request headers (`accept`, `accept-language`,
+    `content-length`, `content-type`, `host`, `referer`, `user-agent`); name any other the team
+    needs. A header that looks like a credential is filtered even when named.
+
+  These are the JavaScript spellings; each package's README has its own. Never switch filtering
+  off to debug.
+- **Shutdown.** A server SDK flushes what is queued on `SIGTERM` and `SIGINT`, then lets the
+  signal end the process as it would have (`handleSignals`, on unless set to false). Write no
+  signal handler for Tasalio. Only an app with a graceful shutdown of its own sets
+  `handleSignals: false` and calls `close()` there.
 - **Source maps** (browser and React Native code that ships minified): the bundler plugin from
   `@tasalio/cli` stamps a debug id into each chunk and uploads the maps when the build ends, with
   `TASALIO_CLI_KEY`; a failed upload warns and never fails the build. `tasalio()` from
@@ -271,13 +297,33 @@ When page views are arriving, `get_setup_status`'s web analytics check says so. 
 page in Tasalio reads them with nothing to make. Mention it in the handover.
 
 If the person asks for uptime monitoring, or the app has a public health URL (`/health`, `/up`,
-`/api/health`), `create_monitor` with kind `http` watches it. Scheduled jobs (cron, a Laravel or
-Symfony scheduler, a queue's nightly task) get a kind `heartbeat` each. Its ping URL ends in the
-monitor's token: call the URL when the job finishes and `/start` when it begins, or give the token
-to the server SDK's heartbeat call (its README names it; Laravel: `->tasalioMonitor('<token>')` on
-the scheduled task) or to `npx @tasalio/cli cron run <token> -- <command>`, or keep the Sentry
-SDK's cron monitoring and use the heartbeat's slug. Ask before creating monitors the person did not
-mention.
+`/api/health`), `create_monitor` with kind `http` watches it. Ask before creating monitors the
+person did not mention.
+
+Scheduled jobs (cron, a framework's scheduler, a queue's nightly task) get a heartbeat each. A
+server SDK checks in by the heartbeat's handle, the name it has in Tasalio (`nightly-sync`), with
+the secret key; a public key never checks in.
+
+- **A scheduler hook** is the least code: the SDK reads the framework's own schedule, names each
+  heartbeat after its job and creates it with that schedule on the first run. Laravel's scheduler,
+  Symfony Scheduler, Celery beat, RQ, APScheduler, sidekiq-cron, Solid Queue recurring tasks,
+  GoodJob, node-cron, node-schedule and `Deno.cron` have one; the package's README says how to
+  switch it on. A job that runs more often than once a minute gets none.
+- **`withHeartbeat('<handle>', fn, { monitor })`** around any other job: it sends `start`, runs the
+  job, then `ok`, or `fail` with the error when the job throws, and throws it on.
+- **`checkIn('<handle>', status, options)`** where the start and the end are in different places:
+  `status` is `start`, `ok`, `fail` or the job's exit code, and a start and its finish share
+  `runId`.
+- **`startHeartbeat('<handle>')`** for a worker that never ends: `ok` now and every minute. Call
+  the `tick()` of what it returns in the worker's loop, and a stuck loop goes silent.
+
+`monitor` creates the heartbeat when the handle is new and updates it after: `schedule` (a cron
+expression) or `interval_seconds`, `timezone` and `grace` in minutes. Without it the heartbeat must
+exist already (`create_monitor` with kind `heartbeat`). A check-in never makes the job wait or
+fail, each environment keeps its own state, and nothing is sent in development or test
+(`TASALIO_HEARTBEATS`). A job with no SDK pings the heartbeat's URL, which ends in its token: the
+URL when the job finishes and `/start` when it begins, or
+`npx @tasalio/cli cron run <token> -- <command>`. `get_heartbeat_runs` shows what each run left.
 
 ## 8. Don't
 

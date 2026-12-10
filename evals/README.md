@@ -16,7 +16,11 @@ the server whether the agent's tagged error arrived.
 The Tasalio server is mocked from `mocks/tasalio/`: `_tools.json` is a saved `tools/list` from a
 real server, `fixtures/guide.md` a saved install guide with `fixtures/conventions.md` after it (the server serves the conventions as their own section), and `get_setup_status`, `list_issues` and
 `create_api_key` are answered by the judge model, the first two as an empty project where nothing
-arrives. Refresh both fixtures when the server's guide or tools change.
+arrives. Refresh them when the server's guide or tools change, with
+`node scripts/build.mjs --server <path to the server's repository>`: the tool list is its
+`tools/list` test fixture, and the guide keeps the saved script tag row, which the server fills from
+the newest published browser SDK. `build.mjs --check` fails when a skill names a tool the list
+does not have.
 
 ```sh
 claude plugin eval . --scaffold --allow-tools Write Edit Bash --trust-plugin \

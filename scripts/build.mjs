@@ -3,13 +3,14 @@
 //   node scripts/build.mjs                                   write
 //   node scripts/build.mjs --check                           fail if anything is stale or the repo holds a fact the server owns
 //   node scripts/build.mjs --clients <clients.ts> --mcp <mcp.ts>   also regenerate the connect skill's host list from the app's source
+//   node scripts/build.mjs --server <tasalio-rust>           also refresh the eval mocks' tool list, guide and conventions from the server's source
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 
 const root = join(dirname(new URL(import.meta.url).pathname), '..');
-const { values: opts } = parseArgs({ options: { check: { type: 'boolean' }, clients: { type: 'string' }, mcp: { type: 'string' } } });
+const { values: opts } = parseArgs({ options: { check: { type: 'boolean' }, clients: { type: 'string' }, mcp: { type: 'string' }, server: { type: 'string' } } });
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const flows = JSON.parse(read('templates/flows.json'));
 const finish = read('templates/_finish.md').trimEnd();
@@ -58,6 +59,16 @@ if (opts.clients) {
   out.set('.agents/skills/tasalio-connect/references/hosts.md', hosts);
 }
 
+if (opts.server) {
+  const from = (p) => readFileSync(join(opts.server, p), 'utf8');
+  const fixtures = 'evals/mocks/tasalio/fixtures';
+  // The server fills the script tag from the newest published browser SDK; the saved row stands in for it.
+  const scriptTag = /^\| Pages with no build step \| (`<script .*) \|$/m.exec(read(`${fixtures}/guide.md`))[1];
+  out.set(`${fixtures}/guide.md`, from('resources/mcp/install.md').replace('{script_tag}', () => scriptTag));
+  out.set(`${fixtures}/conventions.md`, from('resources/mcp/conventions.md'));
+  out.set('evals/mocks/tasalio/_tools.json', JSON.stringify(JSON.parse(from('tests/app/fixtures/mcp_tools_list.json')).result, null, 1) + '\n');
+}
+
 const problems = [];
 if (opts.check) {
   for (const [path, text] of out) {
@@ -66,7 +77,7 @@ if (opts.check) {
   for (const f of listFiles(join(root, '.agents/skills'))) {
     if (!out.has(`.agents/skills/${f}`)) problems.push(`.agents/skills/${f} is not generated: delete it`);
   }
-  problems.push(...factsTheServerOwns(), ...manifestDrift());
+  problems.push(...factsTheServerOwns(), ...unknownTools(), ...manifestDrift());
 } else {
   rmSync(join(root, '.agents/skills'), { recursive: true, force: true });
   for (const [path, text] of out) {
@@ -90,15 +101,34 @@ function factsTheServerOwns() {
     [/\bv?\d+\.\d+\.\d+\b/, 'a version'],
     [/\b(npm|pnpm|yarn|bun) (add|install|i) |composer require|pip install|gem install|bundle add|go get |cargo add/, 'an install command'],
   ];
+  const found = [];
+  for (const f of skillText()) {
+    read(f).split('\n').forEach((line, i) => {
+      for (const [re, what] of rules) if (re.test(line)) found.push(`${f}:${i + 1}: ${what} belongs to the server's guide: ${line.trim().slice(0, 100)}`);
+    });
+  }
+  return found;
+}
+
+function skillText() {
   const generatedFromApp = /connect\/references\/hosts\.md$/;
-  const files = ['templates', 'skills', '.agents/skills']
+  return ['templates', 'skills', '.agents/skills']
     .flatMap((d) => listFiles(join(root, d)).map((f) => `${d}/${f}`))
     .filter((f) => f.endsWith('.md') && !generatedFromApp.test(f))
     .concat('prompts.json');
+}
+
+function unknownTools() {
+  // A snake_case name that starts like a tool (get_, list_, query_, …) must be one the server lists.
+  const tools = JSON.parse(read('evals/mocks/tasalio/_tools.json')).tools.map((t) => t.name);
+  const known = new Set([...tools, ...flows.map((f) => f.prompt?.name)]);
+  const verbs = new Set(tools.map((t) => t.split('_')[0]));
   const found = [];
-  for (const f of files) {
+  for (const f of skillText()) {
     read(f).split('\n').forEach((line, i) => {
-      for (const [re, what] of rules) if (re.test(line)) found.push(`${f}:${i + 1}: ${what} belongs to the server's guide: ${line.trim().slice(0, 100)}`);
+      for (const [name] of line.matchAll(/(?<![\w-])[a-z]+(?:_[a-z]+)+(?![\w-])/g)) {
+        if (verbs.has(name.split('_')[0]) && !known.has(name)) found.push(`${f}:${i + 1}: ${name} is not a tool in evals/mocks/tasalio/_tools.json`);
+      }
     });
   }
   return found;

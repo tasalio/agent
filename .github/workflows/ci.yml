@@ -25,7 +25,7 @@ jobs:
           path: .spec
       - name: No other vendors' names, no attribution trailers
         run: .spec/bin/no-competitors . && git log -1 --format=%B | .spec/bin/no-competitors --message /dev/stdin
-      - name: Generated files are current, no server-owned facts, manifests agree
+      - name: Generated files are current, no server-owned facts, every tool named exists, manifests agree
         run: node scripts/build.mjs --check
       - name: Claude Code plugin and marketplace
         run: |
