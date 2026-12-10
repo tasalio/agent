@@ -1,0 +1,6 @@
+# Detecting an SDK already in the app needs its name.
+path:skills/setup/references/existing-sdks.md
+path:.agents/skills/tasalio-setup/references/existing-sdks.md
+Sentry SDK pointed at Tasalio
+# Saved copies of the server's tool list and install guide.
+path:evals/mocks/tasalio/
