@@ -316,13 +316,18 @@ the secret key; a public key never checks in.
   `runId`.
 - **`startHeartbeat('<handle>')`** for a worker that never ends: `ok` now and every minute. Call
   the `tick()` of what it returns in the worker's loop, and a stuck loop goes silent.
+- **`npx @tasalio/cli heartbeat <handle> -- <command>`** for a job with no SDK in it (a shell
+  script, a crontab line, a CI step): it sends `start`, runs the command, then `ok`, or `fail` with
+  the exit code and the end of the output, and exits as the command did. It reads the secret key
+  from `TASALIO_KEY`. `--schedule "<cron>"` or `--interval <seconds>`, `--timezone <IANA name>` and
+  `--grace <minutes>` are the `monitor` below.
 
 `monitor` creates the heartbeat when the handle is new and updates it after: `schedule` (a cron
 expression) or `interval_seconds`, `timezone` and `grace` in minutes. Without it the heartbeat must
 exist already (`create_monitor` with kind `heartbeat`). A check-in never makes the job wait or
 fail, each environment keeps its own state, and nothing is sent in development or test
-(`TASALIO_HEARTBEATS`). A job with no SDK pings the heartbeat's URL, which ends in its token: the
-URL when the job finishes and `/start` when it begins, or
+(`TASALIO_HEARTBEATS`). A job that holds no secret key pings the heartbeat's URL, which ends in
+its token: the URL when the job finishes and `/start` when it begins, or
 `npx @tasalio/cli cron run <token> -- <command>`. `get_heartbeat_runs` shows what each run left.
 
 ## 8. Don't
