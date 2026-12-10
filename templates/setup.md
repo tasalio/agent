@@ -94,7 +94,7 @@ missing. Offer them; do not start them.
 <!--skill-->
 Good candidates: `fix-new-errors` (new errors fixed as pull requests on a schedule),
 `releases-sourcemaps` (readable browser stack traces), `session-replay`, `logs-traces`,
-`web-analytics`, `instrument-events`.
+`web-analytics`, `instrument-events`, `uptime-heartbeats` (health URLs and scheduled jobs watched).
 <!--/skill-->
 
 <!--finish-->

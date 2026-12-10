@@ -102,6 +102,11 @@
     }
   },
   {
+    "skill": "uptime-heartbeats",
+    "description": "Set up Tasalio uptime checks and heartbeats for an app: a check on each public health URL, a heartbeat for each scheduled job the person names, checked in by handle from the SDK's scheduler hook or the CLI, with one run proved to arrive. Use when asked for uptime monitoring, a health check, cron or scheduled job monitoring, heartbeats, or a maintenance window.",
+    "prompt": null
+  },
+  {
     "skill": "weekly-review",
     "description": "Write a weekly review of a product from Tasalio: traffic, key events, the team's boards and the errors worth fixing, each claim linked. Use for a weekly review, \"what changed this week\" or a summary for the team.",
     "prompt": {

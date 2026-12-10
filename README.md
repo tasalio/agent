@@ -61,6 +61,7 @@ Codex, Cursor, Copilot, Antigravity and Gemini CLI two things:
 | `logs-traces` | Server logs and traces, keeping any OpenTelemetry setup |
 | `session-replay` | Replay with privacy agreed first |
 | `web-analytics` | Page views and web vitals with consent that matches your cookie banner |
+| `uptime-heartbeats` | Uptime checks on your health URLs and a heartbeat for each scheduled job you name, checked in by handle from the SDK or the CLI, with one run proved to arrive |
 | `weekly-review` | A linked weekly summary of a project |
 | `fix-new-errors` | A Claude Code scheduled task that fixes up to three new issues a run as tested pull requests, and a recipe to wake Claude from a Tasalio alert |
 

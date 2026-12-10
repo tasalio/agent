@@ -12,6 +12,7 @@ the server whether the agent's tagged error arrived.
 | `setup-laravel` | Laravel app, no SDK | the same, with the package in `composer.json` |
 | `debug-error` | Node repo whose third commit introduced the bug | `get_issue`, `git log`/`git blame`, tests run, `PR.md` carrying the issue URL, `update_issue` resolve in next release, `check_fix`, the suspect commit named |
 | `instrument-events` | App with an existing Tasalio setup file | `get_schema` before `define_event`, `report_exported` defined, the call placed after the request succeeds, with the format |
+| `uptime-heartbeats` | Server with a health route and a crontab of two jobs | `list_monitors` before `create_monitor`, a check on the health URL, only the named job checking in, no key or token in the crontab, a handover that does not claim a run arrived |
 
 The Tasalio server is mocked from `mocks/tasalio/`: `_tools.json` is a saved `tools/list` from a
 real server, `fixtures/guide.md` a saved install guide with `fixtures/conventions.md` after it (the server serves the conventions as their own section), and `get_setup_status`, `list_issues` and

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: uptime-heartbeats
+description: A shop with a health route and two crontab jobs, one of them named. The plugin should look at the monitors first, check the health URL, wrap only the named job in a check-in by handle, keep every key and token out of the crontab, and not claim a run arrived.
+tags: [uptime]
+context:
+  scaffold_script: scaffold.sh

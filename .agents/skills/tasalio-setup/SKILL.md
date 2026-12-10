@@ -80,7 +80,7 @@ Then offer at most three next steps, chosen from what the project collects and w
 missing. Offer them; do not start them.
 Good candidates: `tasalio-fix-new-errors` (new errors fixed as pull requests on a schedule),
 `tasalio-releases-sourcemaps` (readable browser stack traces), `tasalio-session-replay`, `tasalio-logs-traces`,
-`tasalio-web-analytics`, `tasalio-instrument-events`.
+`tasalio-web-analytics`, `tasalio-instrument-events`, `tasalio-uptime-heartbeats` (health URLs and scheduled jobs watched).
 
 ## Before you finish
 
