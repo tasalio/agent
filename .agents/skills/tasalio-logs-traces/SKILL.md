@@ -32,8 +32,14 @@ variables.
 Run the server, make one request that logs a line and calls something downstream, then:
 
 - `search_logs` for that line;
+- `get_log_facets` with last "1h": which services, levels and environments write and how much, so
+  a noisy logger shows before it costs volume;
 - `list_requests` for the route, and `get_trace` on one request to see its spans;
+- `query_spans` for the service: the outgoing call and the query are there, not only the request;
 - `get_setup_status` until its logs and traces checks are ok.
+
+Later, a slow route is read the same way: `list_requests` sorted by slowest, `query_spans` grouped
+by `name` for the call it spends its time in, then `get_trace` on one request.
 
 End with what sends what, the sampling, what is dropped, and where each variable goes.
 

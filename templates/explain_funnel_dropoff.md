@@ -8,8 +8,10 @@ Explain where and why people drop out of this funnel in Tasalio project {project
    domain or utm source, and by plan or other properties `get_schema` shows.
 4. Check whether errors hit that step: `list_issues` for the pages involved, and `get_issue` for
    the top candidates.
-5. Look at a few real journeys that dropped with `browse_events` (distinctId) to see what they did
-   instead.
+5. Look at a few real journeys that dropped: `list_actors` (of "funnel", with `dropped`) names the
+   people, `list_dropoff_replays` has their recordings, and `browse_events` (distinctId) shows what
+   one of them did instead.
+6. Call `query_paths` starting at the last step they completed, to see where people went next.
 
 Report the drop in numbers, the segments that explain most of it, any errors implicated, and two
 or three changes to test, each with the metric to watch.

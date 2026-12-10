@@ -60,6 +60,8 @@ the block for `AGENTS.md`.
 
 - Keys come from `get_project_keys` and go into the environment, never into source.
 - Ask before adding session replay, logs, source maps or monitors the person did not ask for.
+- A question the guide leaves open (an SDK option, a limit, an endpoint) goes to `search_docs`,
+  never to a guess.
 - If an install command fails (a package not found, a version conflict), stop and say so with the
   exact error. Never write your own client in place of a package the guide names.
 

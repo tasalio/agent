@@ -20,6 +20,9 @@ whatever it says.
    - `get_replay` around the error: what the user did and saw just before.
    - `get_trace`: the request it happened in, the slow or failing span, the upstream call.
    - `search_logs` for the same request or a few minutes either side: what the server said.
+4. When it is not clear when it began: `get_error_timeline` with the issue's release or a word
+   from its message. For a failing route, `list_request_examples` with `failed: true` gives other
+   requests that failed, each with its trace.
 
 Skip a source that is not linked; do not hunt for one.
 

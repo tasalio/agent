@@ -42,12 +42,17 @@ For each event:
 2. Call `define_event` at once: a one-sentence description, the role, `code_location` (file and
    line), and each property with its type, `required` where every send has it, and an invented
    example.
+3. A property that means the same on every event (`plan`, `team_size`) is defined once, with
+   `define_property` and no event.
 
 ## 4. Check it
 
 Run the flow so each event sends, then `get_setup_status` for the project. Its tracking plan check
 reports defined events that never arrived and sends missing a required property. Fix and send
 again until it is clean.
+
+When the events make a funnel, `query_funnel` shows it, and `list_dropoff_replays` the recordings
+of the people who left at a step.
 
 End with a table: event, where it fires, properties, and whether it arrived.
 
