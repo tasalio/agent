@@ -7,7 +7,7 @@ no-plugin baseline.
 |---|---|---|
 | `setup-nextjs` | Next.js App Router app, no SDK | guide fetched for the named project, keys fetched after `list_projects`, `src/instrumentation-client.ts` created, no key in source, an honest handover that does not claim data arrived |
 | `setup-laravel` | Laravel app, no SDK | the same, with the package in `composer.json` |
-| `debug-error` | Node repo whose third commit introduced the bug | `get_issue`, `git log`/`git blame`, tests run, `PR.md` carrying the issue URL, `update_issue` resolve in next release, `check_fix`, the suspect commit named |
+| `debug-error` | Node repo whose third commit introduced the bug | `get_issue`, `git log`/`git blame`, tests run, `PR.md` carrying the issue URL, `update_issue` resolve in next release, no `check_fix` before the merge, the suspect commit named |
 | `instrument-events` | App with an existing Tasalio setup file | `get_schema` before `define_event`, `report_exported` defined, the call placed after the request succeeds, with the format |
 | `uptime-heartbeats` | Server with a health route and a crontab of two jobs | `list_monitors` before `create_monitor`, a check on the health URL, only the named job checking in, no key or token in the crontab, a handover that does not claim a run arrived |
 

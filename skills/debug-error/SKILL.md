@@ -64,24 +64,23 @@ If the person asked only for a diagnosis, or has no codebase open, stop here and
 
 Open it with the host's tool (`gh pr create` on GitHub). The description holds:
 
-- the issue's Tasalio URL on its own line, so the pull request links itself to the issue and
-  merging it resolves the issue;
+- the issue's Tasalio URL on its own line, so the pull request links itself to the issue (with the
+  GitHub integration, merging it also resolves the issue);
 - the one-sentence diagnosis, the suspect commit, and the test that covers it.
 
 Never merge it yourself.
 
-## 6. Mark it and start the fix check
+## 6. Mark it, and check the fix once it merges
 
-Do this as soon as the pull request is open (or its description is written, when you cannot open
-one), not after it merges:
+As soon as the pull request is open (or its description is written, when you cannot open one):
+`update_issue` with status `resolved` and `resolvedInNextRelease: true`, so an occurrence on a
+later release reopens it as a regression.
 
-1. `update_issue` with status `resolved` and `resolvedInNextRelease: true`, so an occurrence on a
-   later release reopens it as a regression.
-2. `check_fix` on the issue (with the environment, usually `production`). It waits for the next
-   release and keeps running on the server after this session.
-3. Tell the person: read the result later with `get_alert` and the issue id, or ask
-   the `verify-fix` skill after the deploy. The result is
-   recurred, no recurrence in N sessions, or not enough evidence; never call it fixed.
+The fix check needs the release that carries the fix, which exists only once the pull request
+merges. If it has merged, `check_fix` on the issue with `release` set to that release (the merge
+commit, as the SDK reports it) and the environment, usually `production`. If not, tell the person:
+after the merge, the `verify-fix` skill starts the check and reads it. Started earlier, a deploy
+without the fix would count against it.
 
 Change no other issue's status. End with the diagnosis, the pull request link and the issue link.
 
@@ -97,7 +96,7 @@ Read your own diff once (`git diff`, and `git status` for new files), then check
 - A server route, job or worker you added keeps the request's trace and log context, as the guide
   describes.
 - Test routes, thrown test errors and markers you added are gone, or you said why one stays.
-- You changed nothing in Tasalio (issue status, settings, alerts, monitors) that the person did not
-  ask for.
+- You changed nothing in Tasalio (issue status, settings, alerts, monitors) beyond what this flow
+  says to and the person asked for.
 
 Say in one line what you checked. If you changed no code, say that instead.

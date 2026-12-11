@@ -4,7 +4,12 @@
 Check whether the fix for Tasalio issue {issue_id} shipped and held.
 
 <!--/prompt-->
+<!--skill-->
+Read-only on Tasalio, except starting the fix check in step 4, unless the person asks for more.
+<!--/skill-->
+<!--prompt-->
 Read-only on Tasalio unless the person asks for more.
+<!--/prompt-->
 
 1. `get_issue` with the id or the Tasalio URL: status, last seen, the release it was resolved in,
    and any linked pull request.

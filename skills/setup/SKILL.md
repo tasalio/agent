@@ -34,6 +34,8 @@ Change nothing yet. In one pass:
   `references/frameworks.md` has the order to check in: the most specific framework wins.
 - Look for what is there already: search the dependency manifests and the source for `tasalio`,
   and for another error or analytics SDK.
+- If `list_projects` shows no project for this app, say so and propose `create_project`: one per
+  app, never one per environment.
 
 Then tell the person in two or three lines what you found and what you will install where, and
 wait for a yes. Skip the wait only when they already named the stack and the project.
@@ -51,7 +53,11 @@ the block for `AGENTS.md`.
 
 - Keys come from `get_project_keys` and go into the environment, never into source.
 - Ask before adding session replay, logs, source maps or monitors the person did not ask for.
-- A question the guide leaves open (an SDK option, a limit, an endpoint) goes to `search_docs`,
+  Logs and traces, replay and alerts each have their own part: `get_install_guide` with `section`
+  `"logs"`, `"replay"` or `"alerts"`.
+- A scheduled job gets a heartbeat by its handle, the way the guide says: the scheduler hook,
+  `withHeartbeat`, or `npx @tasalio/cli heartbeat <handle> -- <command>` where no SDK runs.
+- A question the guide leaves open (an SDK option, an endpoint, a limit) goes to `search_docs`,
   never to a guess.
 - If an install command fails (a package not found, a version conflict), stop and say so with the
   exact error. Never write your own client in place of a package the guide names.
@@ -65,7 +71,9 @@ Follow `references/verify.md`. In short:
 - Run the app the way it runs in development, hit the trigger, and do one tracked action.
 - Poll `list_issues` with the marker as the search every 15 seconds, for up to 2 minutes. When it
   arrives, call `get_issue` and quote back the title, the in-app file and line, the release and the
-  environment.
+  environment. A frame that is still minified or only an address: `explain_sourcemaps` names the
+  map or symbol file that is missing.
+- A heartbeat you added: run its job once, then `get_heartbeat_runs` shows the run.
 - If it never arrives, `get_setup_status` names the gap. Fix, send again, check again.
 - Then work down `get_setup_status` until errors, events and identified users are ok, and remove
   the trigger.
@@ -96,7 +104,7 @@ Read your own diff once (`git diff`, and `git status` for new files), then check
 - A server route, job or worker you added keeps the request's trace and log context, as the guide
   describes.
 - Test routes, thrown test errors and markers you added are gone, or you said why one stays.
-- You changed nothing in Tasalio (issue status, settings, alerts, monitors) that the person did not
-  ask for.
+- You changed nothing in Tasalio (issue status, settings, alerts, monitors) beyond what this flow
+  says to and the person asked for.
 
 Say in one line what you checked. If you changed no code, say that instead.

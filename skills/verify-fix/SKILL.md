@@ -8,7 +8,7 @@ metadata:
 
 # Did the fix work
 
-Read-only on Tasalio unless the person asks for more.
+Read-only on Tasalio, except starting the fix check in step 4, unless the person asks for more.
 
 1. `get_issue` with the id or the Tasalio URL: status, last seen, the release it was resolved in,
    and any linked pull request.
@@ -36,7 +36,7 @@ Read your own diff once (`git diff`, and `git status` for new files), then check
 - A server route, job or worker you added keeps the request's trace and log context, as the guide
   describes.
 - Test routes, thrown test errors and markers you added are gone, or you said why one stays.
-- You changed nothing in Tasalio (issue status, settings, alerts, monitors) that the person did not
-  ask for.
+- You changed nothing in Tasalio (issue status, settings, alerts, monitors) beyond what this flow
+  says to and the person asked for.
 
 Say in one line what you checked. If you changed no code, say that instead.

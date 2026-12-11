@@ -7916,7 +7916,7 @@
      "filters": {
       "type": "array",
       "maxItems": 10,
-      "description": "Narrow by a span column (name, kind, status, http_method, http_route, http_status, db_system, duration_ms) or an attribute (\"attributes.<key>\", \"resource.<key>\").",
+      "description": "Narrow by a span column (name, kind, status, http_method, http_route, http_status, db_system, duration_ms), by trace_id, session_id or user with EQ, or by an attribute (\"attributes.<key>\", \"resource.<key>\").",
       "items": {
        "type": "object",
        "additionalProperties": false,

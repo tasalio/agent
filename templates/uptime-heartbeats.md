@@ -35,7 +35,8 @@ Wire each one where it is scheduled, in the repository, the first way that fits:
 - **The SDK's wrapper or check-in call** around any other job, with the schedule passed as the
   guide shows.
 - **A job with no SDK** (a crontab line, a shell script): the Tasalio CLI around the command,
-  `tasalio heartbeat <handle> --schedule "<cron>" -- <command>`.
+  `npx @tasalio/cli heartbeat <handle> --schedule "<cron>" -- <command>`; cron's short `PATH`
+  finds `npx` where it would not find a global `tasalio`.
 - **A job that can hold no key**: `create_monitor` with kind `heartbeat`, `schedule`, `timezone`
   and `graceMinutes`; the job requests the ping URL the answer gives, read from its environment.
   That URL is a secret.

@@ -41,7 +41,8 @@ Wire each one where it is scheduled, in the repository, the first way that fits:
 - **The SDK's wrapper or check-in call** around any other job, with the schedule passed as the
   guide shows.
 - **A job with no SDK** (a crontab line, a shell script): the Tasalio CLI around the command,
-  `tasalio heartbeat <handle> --schedule "<cron>" -- <command>`.
+  `npx @tasalio/cli heartbeat <handle> --schedule "<cron>" -- <command>`; cron's short `PATH`
+  finds `npx` where it would not find a global `tasalio`.
 - **A job that can hold no key**: `create_monitor` with kind `heartbeat`, `schedule`, `timezone`
   and `graceMinutes`; the job requests the ping URL the answer gives, read from its environment.
   That URL is a secret.
@@ -95,7 +96,7 @@ Read your own diff once (`git diff`, and `git status` for new files), then check
 - A server route, job or worker you added keeps the request's trace and log context, as the guide
   describes.
 - Test routes, thrown test errors and markers you added are gone, or you said why one stays.
-- You changed nothing in Tasalio (issue status, settings, alerts, monitors) that the person did not
-  ask for.
+- You changed nothing in Tasalio (issue status, settings, alerts, monitors) beyond what this flow
+  says to and the person asked for.
 
 Say in one line what you checked. If you changed no code, say that instead.

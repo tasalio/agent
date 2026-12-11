@@ -13,7 +13,12 @@ const root = join(import.meta.dirname, '..');
 const out = resolve(process.argv[2] ?? 'tasalio-openai.zip');
 const mcp = JSON.parse(readFileSync(join(root, 'mcp.json'), 'utf8'));
 const server = mcp.mcpServers.tasalio;
-const meta = await (await fetch(new URL('/.well-known/oauth-authorization-server', server.url))).json();
+const metaUrl = new URL('/.well-known/oauth-authorization-server', server.url);
+const res = await fetch(metaUrl);
+if (!res.ok) throw new Error(`${metaUrl} answered ${res.status}`);
+const meta = await res.json();
+const missing = ['authorization_endpoint', 'token_endpoint', 'registration_endpoint', 'scopes_supported'].filter((k) => !meta[k]);
+if (missing.length) throw new Error(`${metaUrl} lacks ${missing.join(', ')}`);
 server.extensions = {
   'com.openai': {
     auth: {

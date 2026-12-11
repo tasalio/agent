@@ -33,7 +33,8 @@ Trust what your own instructions say you are. Otherwise, the first signal that m
 | `CURSOR_AGENT` or `CURSOR_TRACE_ID` in the environment | Cursor |
 | A `CODEX_` variable in the environment, or `~/.codex/config.toml` exists | Codex |
 | `TERM_PROGRAM=vscode` with Copilot tools, or the `copilot` CLI | GitHub Copilot |
-| `ANTIGRAVITY_` or `GEMINI_CLI` variables, or `~/.gemini/` exists | Antigravity |
+| `GEMINI_CLI` in the environment | Gemini CLI |
+| `ANTIGRAVITY_` variables, or `~/.gemini/antigravity/` exists | Antigravity |
 | A ChatGPT conversation | ChatGPT |
 
 If none matches, ask the person which app they are using. Do not guess between two.
@@ -42,6 +43,12 @@ If none matches, ask the person which app they are using. Do not guess between t
 
 Find the agent in `references/hosts.md` and give the person its steps, word for word, in a short
 numbered list. Show code blocks as code. Leave out every other agent.
+
+Gemini CLI shares the Antigravity entry's extension step only. Its own steps:
+
+1. In a terminal: `gemini extensions install https://github.com/tasalio/agent`. It adds the server
+   and the skills.
+2. Restart Gemini CLI, run `/mcp auth tasalio`, and approve Tasalio in the browser.
 
 When they sign in, Tasalio asks which workspace, which projects, and whether the agent may only
 read or also make changes. Setting a project up needs **Make changes**. Someone with no account
@@ -55,8 +62,9 @@ still do not answer after they approved, say so.
 - Never invent projects, issues, numbers or keys.
 - Never install a package or write a client before the connection works: the install guide picks
   the SDK and fetches the key.
-- A tool that reads skills but has no MCP can still reach the same tools through the Tasalio
-  command-line tool; the install guide names it once connected anywhere, and
+- An agent that reads skills but has no MCP reaches the same tools through the Tasalio CLI:
+  `npx @tasalio/cli login` signs in once, in the browser, then `npx @tasalio/cli tools` lists the
+  tools and `npx @tasalio/cli call <tool> key=value …` calls one.
   https://tasalio.com/docs/mcp has the setup for every client.
 
 ## Before you finish
@@ -71,7 +79,7 @@ Read your own diff once (`git diff`, and `git status` for new files), then check
 - A server route, job or worker you added keeps the request's trace and log context, as the guide
   describes.
 - Test routes, thrown test errors and markers you added are gone, or you said why one stays.
-- You changed nothing in Tasalio (issue status, settings, alerts, monitors) that the person did not
-  ask for.
+- You changed nothing in Tasalio (issue status, settings, alerts, monitors) beyond what this flow
+  says to and the person asked for.
 
 Say in one line what you checked. If you changed no code, say that instead.

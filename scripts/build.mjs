@@ -3,13 +3,14 @@
 //   node scripts/build.mjs                                   write
 //   node scripts/build.mjs --check                           fail if anything is stale or the repo holds a fact the server owns
 //   node scripts/build.mjs --clients <clients.ts> --mcp <mcp.ts>   also regenerate the connect skill's host list from the app's source
-//   node scripts/build.mjs --server <tasalio-rust>           also refresh the eval mocks' tool list, guide and conventions from the server's source
+//   node scripts/build.mjs --server <tasalio-rust>           also write the server's MCP prompts and refresh the eval mocks' tool list, guide and conventions from its source
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const root = join(dirname(new URL(import.meta.url).pathname), '..');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { values: opts } = parseArgs({ options: { check: { type: 'boolean' }, clients: { type: 'string' }, mcp: { type: 'string' }, server: { type: 'string' } } });
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const flows = JSON.parse(read('templates/flows.json'));
@@ -19,9 +20,9 @@ const skillNames = flows.filter((f) => f.skill).map((f) => f.skill);
 const render = (template, side) => {
   const other = side === 'skill' ? 'prompt' : 'skill';
   return template
+    .replace('<!--finish-->', finish)
     .replace(new RegExp(`<!--${other}-->\\n?[\\s\\S]*?<!--/${other}-->\\n?`, 'g'), '')
     .replace(new RegExp(`<!--/?${side}-->\\n?`, 'g'), '')
-    .replace('<!--finish-->', finish)
     .replace(/\n{3,}/g, '\n\n')
     .trimEnd() + '\n';
 };
@@ -33,8 +34,9 @@ const frontmatter = (name, description, internal) =>
   ['---', `name: ${name}`, `description: ${JSON.stringify(description)}`, 'license: MIT',
     ...(internal ? ['metadata:', '  internal: "true"'] : []), '---', ''].join('\n');
 
+// POSIX separators on every OS: these paths are keys of `out`, not paths to open.
 const listFiles = (dir) =>
-  existsSync(dir) ? readdirSync(dir, { recursive: true }).map(String).filter((f) => statSync(join(dir, f)).isFile()) : [];
+  existsSync(dir) ? readdirSync(dir, { recursive: true }).map(String).filter((f) => statSync(join(dir, f)).isFile()).map((f) => f.split(sep).join('/')) : [];
 
 const out = new Map();
 const prompts = [];
@@ -51,7 +53,8 @@ for (const flow of flows) {
   }
   if (flow.prompt) prompts.push({ ...flow.prompt, text: render(template, 'prompt').replace(/^# .*\n\n/, '') });
 }
-out.set('prompts.json', JSON.stringify(prompts, null, 2) + '\n');
+const promptsJson = JSON.stringify(prompts, null, 2) + '\n';
+out.set('prompts.json', promptsJson);
 
 if (opts.clients) {
   const hosts = await hostsFromApp(opts.clients, opts.mcp);
@@ -61,6 +64,8 @@ if (opts.clients) {
 
 if (opts.server) {
   const from = (p) => readFileSync(join(opts.server, p), 'utf8');
+  // The server serves its own copy of the prompts; this is where it comes from.
+  out.set(relative(root, join(opts.server, 'resources/mcp/prompts.json')).split(sep).join('/'), promptsJson);
   const fixtures = 'evals/mocks/tasalio/fixtures';
   // The server fills the script tag from the newest published browser SDK; the saved row stands in for it.
   const scriptTag = /^\| Pages with no build step \| (`<script .*) \|$/m.exec(read(`${fixtures}/guide.md`))[1];
@@ -76,6 +81,9 @@ if (opts.check) {
   }
   for (const f of listFiles(join(root, '.agents/skills'))) {
     if (!out.has(`.agents/skills/${f}`)) problems.push(`.agents/skills/${f} is not generated: delete it`);
+  }
+  for (const d of readdirSync(join(root, 'skills'))) {
+    if (!skillNames.includes(d)) problems.push(`skills/${d} has no flow in templates/flows.json: delete it`);
   }
   problems.push(...factsTheServerOwns(), ...unknownTools(), ...manifestDrift());
 } else {
@@ -94,7 +102,8 @@ console.log(opts.check ? 'ok' : `wrote ${out.size} files`);
 function factsTheServerOwns() {
   // The server's guide names packages, versions, variables and scopes; a skill that repeats one drifts.
   const rules = [
-    [/@tasalio\//, 'a package name'],
+    // `npx @tasalio/cli` is how a skill runs the CLI, not an install for the guide to name.
+    [/(?<!npx )@tasalio\//, 'a package name'],
     [/\bTASALIO_[A-Z_]+/, 'an environment variable name'],
     [/\bmcp:(read|write)\b/, 'an OAuth scope'],
     [/\btsl_[a-z]+_/, 'a key prefix'],
@@ -120,14 +129,16 @@ function skillText() {
 
 function unknownTools() {
   // A snake_case name that starts like a tool (get_, list_, query_, …) must be one the server lists.
-  const tools = JSON.parse(read('evals/mocks/tasalio/_tools.json')).tools.map((t) => t.name);
+  const tools = opts.server
+    ? JSON.parse(readFileSync(join(opts.server, 'resources/mcp/tools.json'), 'utf8')).map((t) => t.name)
+    : JSON.parse(read('evals/mocks/tasalio/_tools.json')).tools.map((t) => t.name);
   const known = new Set([...tools, ...flows.map((f) => f.prompt?.name)]);
   const verbs = new Set(tools.map((t) => t.split('_')[0]));
   const found = [];
   for (const f of skillText()) {
     read(f).split('\n').forEach((line, i) => {
       for (const [name] of line.matchAll(/(?<![\w-])[a-z]+(?:_[a-z]+)+(?![\w-])/g)) {
-        if (verbs.has(name.split('_')[0]) && !known.has(name)) found.push(`${f}:${i + 1}: ${name} is not a tool in evals/mocks/tasalio/_tools.json`);
+        if (verbs.has(name.split('_')[0]) && !known.has(name)) found.push(`${f}:${i + 1}: ${name} is not a tool the server lists`);
       }
     });
   }
