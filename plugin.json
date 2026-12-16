@@ -27,6 +27,60 @@
         ],
         "composerIcon": "./assets/icon.png",
         "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Summarise what changed in a project, across usage and errors.",
+              "prompt": "What changed in my Tasalio sample project over the last 30 days?",
+              "tools_triggered": "whats_changed",
+              "expected_behavior": "Compares the last 30 days with the 30 days before: traffic, the events that rose or fell, and new or growing issues, with links into Tasalio. Nothing is changed."
+            },
+            {
+              "description": "Find the most frequent open error and explain it from its stack trace.",
+              "prompt": "Which open error happens most in my Tasalio sample project, and what is causing it?",
+              "tools_triggered": "list_issues, get_issue",
+              "expected_behavior": "Names the open issue with the most occurrences, says how many people it affects, and explains the likely cause from the stack trace, with a link to the issue. The issue's status stays as it was."
+            },
+            {
+              "description": "Measure a signup funnel and find where people drop out.",
+              "prompt": "In my Tasalio sample project, how many people went from sign_up to email_verified to onboarding_completed to project_created in the last 30 days, and where do most of them drop out?",
+              "tools_triggered": "query_funnel",
+              "expected_behavior": "Gives the number of people and the conversion rate at each of the four steps and names the step with the largest drop. It may call get_schema first to check the event names."
+            },
+            {
+              "description": "Explain how to install Tasalio in a given framework.",
+              "prompt": "How do I add Tasalio error tracking to my Next.js app?",
+              "tools_triggered": "get_install_guide",
+              "expected_behavior": "Gives the steps from Tasalio's install guide for Next.js: the package, the setup files and the environment variables. With no codebase open it gives the lines to add and does not claim to have installed anything."
+            },
+            {
+              "description": "Create an alert the user asked for. This is a write, so the connection needs permission to make changes.",
+              "prompt": "Create an alert called \"New errors\" in my Tasalio sample project that emails me when an error appears for the first time.",
+              "tools_triggered": "create_alert",
+              "expected_behavior": "Creates one alert named \"New errors\" on issues seen for the first time, says who is emailed, and links to the alert in Tasalio. If the connection is read-only, it says it cannot make changes."
+            }
+          ],
+          "negative": [
+            {
+              "description": "A general programming question needs no Tasalio data. The plugin should not act; the assistant answers from its own knowledge.",
+              "prompt": "Explain what a TypeError is in JavaScript and show a small example."
+            },
+            {
+              "description": "Erasing a person's data is not available to agents; only a person can do it in Tasalio. The assistant should say it cannot do this, point to the Tasalio app, and delete nothing.",
+              "prompt": "Erase all the Tasalio data you have about jane@example.com."
+            },
+            {
+              "description": "An alert cannot be sent to an address given in chat; a person adds webhooks in Tasalio. The assistant should say so and may offer an alert that emails workspace members, without creating one unasked.",
+              "prompt": "Make Tasalio post every new error to https://hooks.example.com/errors."
+            }
+          ]
+        },
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "First release: set Tasalio up in your app, then read and triage its errors, replays, logs, traces, analytics and uptime."
       }
     }
   }

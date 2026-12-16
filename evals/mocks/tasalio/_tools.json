@@ -3,7 +3,7 @@
   {
    "name": "acknowledge_incident",
    "title": "Acknowledge incident",
-   "description": "Mark an incident from list_incidents as seen. It posts the first update on the public status page and, unless notify is false, emails its subscribers. Only when the user asked for it; show them the text first. Without body the update reads \"We are aware of a problem with <monitors> and are looking into it.\" Does nothing when someone already acknowledged it.",
+   "description": "Mark an incident as seen. It posts the first update on the public status page and, unless notify is false, emails its subscribers. Without body the update reads \"We are aware of a problem with <monitors> and are looking into it.\" Does nothing when someone already acknowledged it.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -15,16 +15,11 @@
      "body": {
       "type": "string",
       "maxLength": 5000,
-      "description": "The first update, plain text, as the user approved it."
+      "description": "The first update, plain text."
      },
      "notify": {
       "type": "boolean",
       "description": "Email the status page subscribers. Default true."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -43,7 +38,7 @@
   {
    "name": "archive_project",
    "title": "Archive project",
-   "description": "Archive a project, or bring an archived one back with restore true. An archived project leaves the project lists (list_projects too, so restoring needs its handle); its data, keys and settings stay. Only when the person asked for it, or agreed when you proposed it; name the project before you do.",
+   "description": "Archive a project, or bring an archived one back with restore true. An archived project leaves the project lists, so restoring it needs its handle; its data, keys and settings stay.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -55,11 +50,6 @@
      "restore": {
       "type": "boolean",
       "description": "true brings an archived project back."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -75,7 +65,7 @@
   {
    "name": "backtest_alert",
    "title": "Backtest alert",
-   "description": "Replay a saved alert over the last days of data: how many times it would have fired, when each breach began and ended, and the value at that check. Nothing is sent and nothing changes. Use it before tightening or loosening a threshold; create_alert and update_alert with dryRun replay a change that is not saved yet.",
+   "description": "Replay a saved alert over the last days of data: how many times it would have fired, when each breach began and ended, and the value at that check. Nothing is sent and nothing changes. It reads the alert as saved.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -89,11 +79,6 @@
       "minimum": 1,
       "maximum": 14,
       "description": "Default 7."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -153,7 +138,7 @@
   {
    "name": "browse_events",
    "title": "Browse events",
-   "description": "Raw events, newest first, under simple filters: event names, one user (distinctId), page search, property filters or a TasalioQL WHERE expression. Use it to see what one user did, or to inspect real payloads. Pass `eventId` instead to get that one event in full, every column and the whole payload. Windows longer than 30 days are narrowed to their last 30. For counts, use query_trends or run_sql instead of paging.",
+   "description": "Raw events, newest first, under simple filters: event names, one user (distinctId), page search, property filters or a TasalioQL WHERE expression. Shows what one user did and what real payloads hold. With `eventId` it returns that one event in full, every column and the whole payload. Windows longer than 30 days are narrowed to their last 30. It lists events and does not count them.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -169,7 +154,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "eventId": {
       "type": "string",
@@ -259,11 +244,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -320,7 +300,7 @@
   {
    "name": "check_fix",
    "title": "Check fix",
-   "description": "After a fix for an issue ships, start a server-side check of whether it comes back: occurrences on the fix release (or the next release seen) and later, against how many sessions reached that release, over a horizon of up to 14 days. It keeps running after this session. Read the result later with get_alert and the issueId. The result is never \"fixed\": it is recurred, no recurrence in N sessions, or not enough evidence.",
+   "description": "Start a server-side check of whether an issue comes back after its fix ships: occurrences on the fix release (or the next release seen) and later, against how many sessions reached that release, over a horizon of up to 14 days. It keeps running on the server after the call. The result is never \"fixed\": it is recurred, no recurrence in N sessions, or not enough evidence.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -350,11 +330,6 @@
       "minimum": 1,
       "maximum": 100000,
       "description": "Sessions (or events) the release must reach before a clean result counts. Default 100."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -373,7 +348,7 @@
   {
    "name": "compare_log_patterns",
    "title": "Compare log patterns",
-   "description": "What changed in the logs: the message patterns of a window against the same length of time just before it, the biggest change first. Each row is a pattern with how often it was written now and before, marked new, gone, or by how much it moved. Use it after a deploy or when an incident starts, to find the message that was not there an hour ago. It takes the filters of search_logs, which then reads a pattern's lines.",
+   "description": "What changed in the logs: the message patterns of a window against the same length of time just before it, the biggest change first. Each row is a pattern with how often it was written now and before, marked new, gone, or by how much it moved. Shows which messages a deploy or an incident brought.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -389,7 +364,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "search": {
       "type": "string",
@@ -488,11 +463,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -549,7 +519,7 @@
   {
    "name": "create_alert",
    "title": "Create alert",
-   "description": "Create an alert: a query (source events, errors, sql or uptime; measure count or unique_users, or for uptime down, response_ms or cert_days; filters; an optional groupBy; a window in minutes), a condition (above or below a threshold, or changed by a percent against the window before, a week earlier or the trailing week) and who hears it (recipients among members, saved channels, the team by default). Each series is judged on its own and a series that fired stays quiet for one window. Examples: new issues = source errors, lifecycle first_seen, condition above, threshold 0. Users affected = source errors, measure unique_users, windowMinutes 60, above 100. Signups dropped = source events, event signup, condition changed, changeDirection down, changePercent 50, compare week. Orders stopped = source events, event order_placed, below 1. Checkout API slow = source uptime, measure response_ms, monitorIds from list_monitors, above 1500, windowMinutes 15. A project with monitors already has \"Monitor down\" and \"Certificate expiring\": change who hears them with update_alert rather than adding duplicates. You cannot name a webhook, a URL or an outside address: a person adds those in Tasalio. With dryRun it saves nothing and says when it would have fired over the last 14 days. Only create an alert when the user asked for one.",
+   "description": "Create an alert: a query (source events, errors, sql or uptime; measure count or unique_users, or for uptime down, response_ms or cert_days; filters; an optional groupBy; a window in minutes), a condition (above or below a threshold, or changed by a percent against the window before, a week earlier or the trailing week) and who hears it (recipients among members, saved channels, the team by default). Each series is judged on its own and a series that fired stays quiet for one window. Examples: new issues = source errors, lifecycle first_seen, condition above, threshold 0. Users affected = source errors, measure unique_users, windowMinutes 60, above 100. Signups dropped = source events, event signup, condition changed, changeDirection down, changePercent 50, compare week. Orders stopped = source events, event order_placed, below 1. Checkout API slow = source uptime, measure response_ms, monitorIds of its monitors, above 1500, windowMinutes 15. A project with monitors already has \"Monitor down\" and \"Certificate expiring\". A webhook, a URL or an outside address is refused: a person adds those in Tasalio. With dryRun it saves nothing and says when it would have fired over the last 14 days.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -565,7 +535,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "name": {
       "type": "string",
@@ -783,11 +753,6 @@
      "dryRun": {
       "type": "boolean",
       "description": "Save nothing: replay the last 14 days through it and say when it would have fired."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -806,7 +771,7 @@
   {
    "name": "create_api_key",
    "title": "Create api key",
-   "description": "Create a project API key: `write` (the public key: sends events from the app), `otlp` (the secret key: a server sends errors, events, logs and traces with it) or `cli` (the CLI key: a secret that uploads source maps from CI). Or replace one with `rotate`: the new key has the same scope and the old one keeps working for 24 hours. The value is shown once, here. Check get_project_keys first; the project may already have the key you need.",
+   "description": "Create a project API key: `write` (the public key: sends events from the app), `otlp` (the secret key: a server sends errors, events, logs and traces with it) or `cli` (the CLI key: a secret that uploads source maps from CI). Or replace one with `rotate`: the new key has the same scope and the old one keeps working for 24 hours. The value is shown once, in this answer.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -833,11 +798,6 @@
       "type": "string",
       "pattern": "^\\d{1,19}$",
       "description": "The id of a key to replace, from get_project_keys. Leave out to create a new key."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -853,7 +813,7 @@
   {
    "name": "create_board",
    "title": "Create board",
-   "description": "Create an empty board in a project, to leave the user a view of what you found; fill it with create_panel, where each panel says which projects it reads. First decide what kind of board the request is, from the decision the user wants to make with it: \"launch\" when one feature or release just shipped: is it used, by whom, does it convert, did it break anything; \"conversion\" when a funnel someone cares about: where people drop and which segment converts; \"growth\" when the business at a glance: new people, active people, conversions and money over time; \"engagement\" when how much and how often people use the product, and whether they come back; \"revenue\" when money: how much, from whom, and the path to paying; \"acquisition\" when where people come from and which channels bring the ones who sign up; \"reliability\" when what is breaking and whether it hurts the flows that matter; \"custom\" when none of the above: a board shaped around one specific question. The result is a plan for that kind, filled in with the project's own signup, activation, conversion and revenue events: follow it, dropping what the user did not ask about. If the request fits none, ask the user what the board is for before building. Pass `expiresInDays` for a board built for one launch, so it deletes itself afterwards instead of staying forever. Only do this when the user asked for a board or agreed to one.",
+   "description": "Create an empty board in a project; each panel added to it later says which projects it reads. `kind` is the decision the board serves: \"launch\" for one feature or release that just shipped (is it used, by whom, does it convert, did it break anything); \"conversion\" for a funnel (where people drop and which segment converts); \"growth\" for the business at a glance (new people, active people, conversions and money over time); \"engagement\" for how much and how often people use the product, and whether they come back; \"revenue\" for money (how much, from whom, and the path to paying); \"acquisition\" for where people come from and which channels bring the ones who sign up; \"reliability\" for what is breaking and whether it hurts the flows that matter; \"custom\" for one specific question none of these covers. The answer is a suggested plan for that kind, filled in with the project's own signup, activation, conversion and revenue events. With `expiresInDays` the board deletes itself after that many days.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -887,7 +847,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "description": {
       "type": "string",
@@ -899,11 +859,6 @@
       "minimum": 1,
       "maximum": 180,
       "description": "Delete the board this many days from today. Leave it out for a board that stays. A person can change or clear the date in Tasalio."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -923,7 +878,7 @@
   {
    "name": "create_incident",
    "title": "Create incident",
-   "description": "Open an incident for something checks cannot see, such as failing payments, with its first update. It shows on the public status page at once and, unless notify is false, is emailed to its subscribers, so only when the user asked for it, with text they wrote or approved. A monitor that goes down opens its own incident: find it with list_incidents instead.",
+   "description": "Open an incident for something checks cannot see, such as failing payments, with its first update. It shows on the public status page at once and, unless notify is false, is emailed to its subscribers. A monitor that goes down opens its own incident without this.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -984,11 +939,6 @@
      "notify": {
       "type": "boolean",
       "description": "Email the status page subscribers. Default true."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -1008,7 +958,7 @@
   {
    "name": "create_monitor",
    "title": "Create monitor",
-   "description": "Watch something for being up. kind http: Tasalio requests target (a URL) from Gravelines, France and is down after two failures in a row on status (expectStatus, default 200-399) or keyword. kind tcp: target is host:port and must accept a connection. kind heartbeat: a scheduled job reports in; it is down when a run fails, is later than its schedule plus graceMinutes, or runs past maxRuntimeMinutes. The answer gives the heartbeat's ping URL: call it when the job finishes (/start when it begins, /fail or /<exit code> when it fails), or check in by its handle from any Tasalio SDK. The project's first monitor creates the \"Monitor down\" and \"Certificate expiring\" alerts. Only create monitors the user asked for, or a health URL and the jobs you are wiring up.",
+   "description": "Watch something for being up. kind http: Tasalio requests target (a URL) from Gravelines, France and is down after two failures in a row on status (expectStatus, default 200-399) or keyword. kind tcp: target is host:port and must accept a connection. kind heartbeat: a scheduled job reports in; it is down when a run fails, is later than its schedule plus graceMinutes, or runs past maxRuntimeMinutes. The answer gives the heartbeat's ping URL, which the job requests when it finishes (/start when it begins, /fail or /<exit code> when it fails); a Tasalio SDK can check in by the handle instead. The project's first monitor creates the \"Monitor down\" and \"Certificate expiring\" alerts.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1095,11 +1045,6 @@
      },
      "paused": {
       "type": "boolean"
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -1119,7 +1064,7 @@
   {
    "name": "create_panel",
    "title": "Create panel",
-   "description": "Add a panel to a board. Each panel answers one question and reads at a glance: a number, a line or a bar. Build it from the structured types; `sql` is the last resort. Choose in this order: `funnel` for conversion through ordered events (viewed pricing → started checkout → paid), with a breakdown for conversion per segment (per shop, per plan): always a funnel, never a query or trend lines per step. `retention` for whether people come back. `trends` for everything that counts or sums events: `chart` \"scalar\" for one number (revenue, installs, failed charges; several numbers are several scalar panels, never one wide table), \"line\" for a metric over time, \"bar\" to compare segments over time, \"hbar\" to rank them, \"share\" for parts of a whole, \"heatmap\" for when in the week; set `display.format` to \"currency\" for money and \"percent\" for a rate. A rate is a number, never a table: the share of people who went on to do something is a two-step `funnel`, and a rate of events is a \"scalar\" that averages a property sent as 0 or 100 (add the property to the event when it is missing; \"percent\" writes the value as it is, so 0 or 1 would read 0.3% for 30%). A series can carry its own `breakdown`, so one panel shows signups by plan beside checkouts by country; reach for that before SQL. A table only when the rows themselves are the point (the operations or shops to look at), with at most four columns. `issues` for the top errors, `text` for a heading over a row of panels: a single \"## Heading\" line renders as a slim section title. `sql` only when none of those can show it. One value from SQL (a ratio neither a funnel nor an average can show, like revenue per customer) is `chart` \"scalar\", a number tile: one row, one column, never a table. A table has at most four columns. Filter with the board's range as `{from}`/`{to}` rather than now(), and say why in `sqlReason`. A funnel and retention count the project's identified users: if the people in the question are not them, say so in a text panel instead. The spec is exactly what query_trends, query_funnel, query_retention or run_sql just ran (same field names), so check the numbers with that tool first. The panel is run once before it is saved: one that fails or breaks these rules is refused and nothing is saved, so follow the message and call again. The board is a grid: a panel joins the last row when it is the same kind and there is room (numbers up to four to a row, charts two, a table or text on its own), and every row shares its width equally at one height. Add panels in the order they should read; to change the rows afterwards, use update_board with `rows`.",
+   "description": "Add a panel to a board. A panel answers one question, as one of these types. `funnel`: conversion through ordered events (viewed pricing → started checkout → paid), with a breakdown for conversion per segment; the share of people who went on to do something is a two-step funnel. `retention`: whether people come back. `trends`: everything that counts or sums events, with `chart` \"scalar\" for one number (revenue, installs, failed charges), \"line\" for a metric over time, \"bar\" to compare segments over time, \"hbar\" to rank them, \"share\" for parts of a whole, \"heatmap\" for when in the week; `display.format` is \"currency\" for money and \"percent\" for a rate, which writes the value as it is (a rate of events averages a property sent as 0 or 100; 0 or 1 would read 0.3% for 30%). A series can carry its own `breakdown`, so one panel shows signups by plan beside checkouts by country. `issues`: the top errors. `text`: Markdown, where a single \"## Heading\" line renders as a slim section title. `sql`: a TasalioQL query for what no other type can show, with the reason in `sqlReason`; it filters by the board's range as `{from}`/`{to}`, a single value (one row, one column) is `chart` \"scalar\", and a table has at most four columns. A funnel and retention count the project's identified users. The panel is run once before it is saved: one that fails or breaks these rules is refused with the cause, and nothing is saved. The board is a grid: a panel joins the last row when it is the same kind and there is room (numbers up to four to a row, charts two, a table or text on its own), every row shares its width equally at one height, and panels read in the order they were added.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1152,7 +1097,7 @@
        "text",
        "sql"
       ],
-      "description": "funnel, retention and trends first; sql only when they cannot express it."
+      "description": "What the panel shows. sql is for what no other type can express."
      },
      "chart": {
       "type": "string",
@@ -1213,7 +1158,7 @@
        "thresholds": {
         "type": "array",
         "maxItems": 5,
-        "description": "Up to five values the user named to read the panel against (a target, a limit, an error budget). A chart draws each as a dashed line in its colour; a number takes the colour of the highest one it has reached. Only values the user gave; never invent one.",
+        "description": "Up to five values to read the panel against (a target, a limit, an error budget). A chart draws each as a dashed line in its colour; a number takes the colour of the highest one it has reached.",
         "items": {
          "type": "object",
          "additionalProperties": false,
@@ -1242,21 +1187,21 @@
        "note": {
         "type": "string",
         "maxLength": 280,
-        "description": "One plain sentence under the title on how to read the panel or what changed. Your own words, never captured data."
+        "description": "One plain sentence under the title on how to read the panel or what changed. Shown to everyone who opens the board."
        }
       }
      },
      "trends": {
       "type": "object",
-      "description": "For type \"trends\": the arguments query_trends takes, without project, projects and the window. Run it there first."
+      "description": "For type \"trends\": the arguments query_trends takes, without project, projects and the window."
      },
      "funnel": {
       "type": "object",
-      "description": "For type \"funnel\": the arguments query_funnel takes, without project, projects and the window. Run it there first."
+      "description": "For type \"funnel\": the arguments query_funnel takes, without project, projects and the window."
      },
      "retention": {
       "type": "object",
-      "description": "For type \"retention\": the arguments query_retention takes, without project, projects and the window. Run it there first."
+      "description": "For type \"retention\": the arguments query_retention takes, without project, projects and the window."
      },
      "query": {
       "type": "string",
@@ -1299,12 +1244,7 @@
      "text": {
       "type": "string",
       "maxLength": 2000,
-      "description": "For type \"text\": the Markdown body. A heading for a row of panels, or a short note on how to read them. Your own words only: never paste captured data (error messages, payloads, URLs) into it."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
+      "description": "For type \"text\": the Markdown body. A heading for a row of panels, or a short note on how to read them. Shown to everyone who opens the board."
      }
     },
     "additionalProperties": false,
@@ -1325,7 +1265,7 @@
   {
    "name": "create_project",
    "title": "Create project",
-   "description": "Create a project in this workspace: one per app or site that sends data, never one per environment. Only when the person asked for a new project, or agreed when you proposed it; check list_projects first, since the app may already have one. Returns its handle, its public key and the install guide.",
+   "description": "Create a project in this workspace: one per app or site that sends data, never one per environment. Returns its handle, its public key and the install guide.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1351,12 +1291,7 @@
        "BUGSNAG",
        "OTHER"
       ],
-      "description": "What it sends from. Leave out unless sure."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
+      "description": "What it sends from. Optional."
      }
     },
     "additionalProperties": false,
@@ -1375,7 +1310,7 @@
   {
    "name": "define_event",
    "title": "Define event",
-   "description": "Define an event in the project's tracking plan: what it means, its role, the properties it carries (type, unit, whether every send must include it, an example) and where the code sends it. Call it in the same step as adding or changing a track() call, before any data arrives; and for existing events once you have read the code that sends them. It takes effect at once, labelled as written by an agent, and the team can correct it in Tasalio. get_setup_status then reports defined events that never arrive and sends missing a required property. Conventions (get_install_guide with section \"conventions\" has them all): new event names and property keys are snake_case, object then past-tense action (signed_up, report_exported); a description is one sentence of at most 100 characters and a longer one is refused; an event already shipping under another spelling is defined as it is sent, never renamed unasked. Do not overwrite a description the team wrote unless the user asks. With `delete` it removes the event's entry from the plan, or with `properties` (keys only) just those properties' entries, when the code no longer sends them; the data already sent stays, and hidden entries are the team's.",
+   "description": "Define an event in the project's tracking plan: what it means, its role, the properties it carries (type, unit, whether every send must include it, an example) and where the code sends it. It works before any data arrives and for events already sent. It takes effect at once, labelled as written by an agent, and the team can correct it in Tasalio. Setup checks then report defined events that never arrive and sends missing a required property. Event names and property keys are snake_case by convention, object then past-tense action (signed_up, report_exported); an event already sent under another spelling is defined under the name it is sent with. A description is one sentence of at most 100 characters and a longer one is refused. A description given here replaces the one the event had. With `delete` it removes the event's entry from the plan, or with `properties` (keys only) just those properties' entries, when the code no longer sends them; the data already sent stays, and hidden entries are the team's.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1455,7 +1390,7 @@
         "example": {
          "type": "string",
          "maxLength": 200,
-         "description": "A typical value, never a real person's data."
+         "description": "A typical, made-up value. Everyone in the workspace can read it."
         }
        },
        "required": [
@@ -1463,11 +1398,6 @@
        ],
        "additionalProperties": false
       }
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -1486,7 +1416,7 @@
   {
    "name": "define_property",
    "title": "Define property",
-   "description": "Define one property in the project's tracking plan without touching an event's entry: what it means, its type, unit and an example. Leave `event` out for a property any event may carry (plan, locale), or name the event it belongs to. Keys are snake_case; a description is one sentence of at most 100 characters. It takes effect at once, labelled as written by an agent. With `delete` it removes the entry; the data already sent stays, and entries hidden from agents are the team's. define_event defines an event with its properties in one call.",
+   "description": "Define one property in the project's tracking plan without touching an event's entry: what it means, its type, unit and an example. Without `event` it is a property any event may carry (plan, locale); with it, a property of that event. Keys are snake_case; a description is one sentence of at most 100 characters. It takes effect at once, labelled as written by an agent. With `delete` it removes the entry; the data already sent stays, and entries hidden from agents are the team's.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1535,16 +1465,11 @@
      "example": {
       "type": "string",
       "maxLength": 200,
-      "description": "A typical value, never a real person's data."
+      "description": "A typical, made-up value. Everyone in the workspace can read it."
      },
      "delete": {
       "type": "boolean",
       "description": "Remove the property's entry."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -1563,7 +1488,7 @@
   {
    "name": "delete_alert",
    "title": "Delete alert",
-   "description": "Delete an alert from list_alerts: it stops checking and sending at once, and the notifications it already sent stay in the history. It cannot be undone. Only its creator or an admin can delete it. Only when the user asked for it, or agreed when you proposed it; name the alert before you do. To quiet it for a while instead, snooze it with update_alert.",
+   "description": "Delete an alert: it stops checking and sending at once, and the notifications it already sent stay in the history. It cannot be undone. Only its creator or an admin can delete it.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1571,11 +1496,6 @@
       "type": "string",
       "pattern": "^\\d{1,19}$",
       "description": "The alert, from list_alerts."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -1594,7 +1514,7 @@
   {
    "name": "delete_board",
    "title": "Delete board",
-   "description": "Delete a board with its panels. Only when the user asked for it, or agreed when you proposed it; name the board before you do. For 30 days the restore tool brings it back (kind \"board\", its id), as a person can from the boards page.",
+   "description": "Delete a board with its panels. It can be restored for 30 days, by its id or from the boards page.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1602,11 +1522,6 @@
       "type": "string",
       "pattern": "^\\d{1,19}$",
       "description": "The board, from list_boards."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -1625,7 +1540,7 @@
   {
    "name": "delete_incident",
    "title": "Delete incident",
-   "description": "Delete an incident or maintenance window and its updates. It leaves the public status page and the uptime history at once and cannot be restored; subscribers are not told. For an incident that is over, post_incident_update with phase resolved is almost always what is wanted instead. Only when the user asked for it; name the incident before you do.",
+   "description": "Delete an incident or maintenance window and its updates. It leaves the public status page and the uptime history at once and cannot be restored; subscribers are not told. This erases the record; an incident that is merely over is resolved, not deleted.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1633,11 +1548,6 @@
       "type": "string",
       "pattern": "^\\d{1,19}$",
       "description": "The incident, from list_incidents."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -1656,7 +1566,7 @@
   {
    "name": "delete_issue_rule",
    "title": "Delete issue rule",
-   "description": "Delete an error rule from list_issue_rules. Within a minute, matching errors are stored again (ignore) or grouped by their fingerprint again (grouping); errors dropped while an ignore rule held are gone, and issues a grouping rule made stay as they are. Only when the user asked. It cannot be undone; save_issue_rule adds it again.",
+   "description": "Delete an error rule. Within a minute, matching errors are stored again (ignore) or grouped by their fingerprint again (grouping); errors dropped while an ignore rule held are gone, and issues a grouping rule made stay as they are. It cannot be undone.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1671,11 +1581,6 @@
       "type": "string",
       "pattern": "^\\d{1,19}$",
       "description": "The rule, from list_issue_rules."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -1695,7 +1600,7 @@
   {
    "name": "delete_monitor",
    "title": "Delete monitor",
-   "description": "Delete a monitor from list_monitors: its checks or its heartbeat stop, and a job still pinging it gets 404. Only when the user asked for it, or agreed when you proposed it; name the monitor before you do. To stop it for a while, pause it with update_monitor instead. What it already recorded stays until retention trims it.",
+   "description": "Delete a monitor: its checks or its heartbeat stop, and a job still pinging it gets 404. What it already recorded stays until retention trims it.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1703,11 +1608,6 @@
       "type": "string",
       "pattern": "^\\d{1,19}$",
       "description": "The monitor, from list_monitors."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -1726,7 +1626,7 @@
   {
    "name": "delete_panel",
    "title": "Delete panel",
-   "description": "Remove a panel from its board. Only when the user asked for it, or agreed when you proposed it; say which panel before you do. The panel id is in get_board. For 30 days the restore tool brings it back (kind \"panel\", its id), as a person can from the boards page.",
+   "description": "Remove a panel from its board. It can be restored for 30 days, by its id or from the boards page.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1734,11 +1634,6 @@
       "type": "string",
       "pattern": "^\\d{1,19}$",
       "description": "The panel, from get_board."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -1757,7 +1652,7 @@
   {
    "name": "delete_sourcemap_artifact",
    "title": "Delete source map",
-   "description": "Delete one uploaded source map, by the map id explain_sourcemaps shows beside a matched file. Stack traces that needed it stay minified until a map is uploaded again, and it cannot be restored. Use it for a map uploaded for the wrong release or from the wrong build. Only when the user asked for it.",
+   "description": "Delete one uploaded source map, by its map id. Stack traces that needed it stay minified until a map is uploaded again, and it cannot be restored. Removes a map uploaded for the wrong release or from the wrong build.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1765,11 +1660,6 @@
       "type": "string",
       "pattern": "^\\d{1,19}$",
       "description": "The map id, from explain_sourcemaps."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -1788,7 +1678,7 @@
   {
    "name": "duplicate_alert",
    "title": "Duplicate alert",
-   "description": "Copy an alert: same rule, projects, recipients and channels, named \"Copy of …\" and switched off. Change the copy with update_alert, which also switches it on.",
+   "description": "Copy an alert: same rule, projects, recipients and channels, named \"Copy of …\" and switched off. The copy does nothing until it is switched on.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1796,11 +1686,6 @@
       "type": "string",
       "pattern": "^\\d{1,19}$",
       "description": "From list_alerts."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -1819,7 +1704,7 @@
   {
    "name": "edit_incident",
    "title": "Edit incident",
-   "description": "Correct an incident or maintenance window from list_incidents: its title, the monitors it affects and how badly, and for maintenance its start and end. It changes the public status page at once and emails nobody; post_incident_update is what tells subscribers. Only when the user asked for it.",
+   "description": "Correct an incident or maintenance window: its title, the monitors it affects and how badly, and for maintenance its start and end. It changes the public status page at once and emails nobody.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1869,11 +1754,6 @@
      "endsAt": {
       "type": "string",
       "format": "date-time"
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -1900,11 +1780,6 @@
       "type": "string",
       "maxLength": 512,
       "description": "The issue id (from list_issues) or its Tasalio URL, as a person would paste it."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -1923,7 +1798,7 @@
   {
    "name": "get_alert",
    "title": "Get alert",
-   "description": "Read alerts and what they said. Pass alertId for one alert: its query and condition, whether it is on or snoozed, what its last check read per series, who hears it and what it said recently. issueId gives that issue's latest fix check (awaiting_release, watching, recurred, no_recurrence, not_enough_evidence or stopped, with exposure and recurrences on the fix release). Every alert in a project, what fired and the saved channels are list_alerts.",
+   "description": "Read alerts and what they said. Pass alertId for one alert: its query and condition, whether it is on or snoozed, what its last check read per series, who hears it and what it said recently. issueId gives that issue's latest fix check (awaiting_release, watching, recurred, no_recurrence, not_enough_evidence or stopped, with exposure and recurrences on the fix release).",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1940,11 +1815,6 @@
       "type": "string",
       "description": "Project handle (as in list_projects) or id. Optional when this connection is limited to one project or the workspace has only one.",
       "maxLength": 128
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -2005,7 +1875,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "limit": {
       "type": "integer",
@@ -2029,11 +1899,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -2090,7 +1955,7 @@
   {
    "name": "get_board",
    "title": "Get board",
-   "description": "Read a board: every panel computed over a window with the change against the previous period, as headline numbers. The quickest way to answer \"how are we doing\" in the terms the team already tracks. Each panel shows its id, for update_panel and delete_panel.",
+   "description": "Read a board: every panel computed over a window with the change against the previous period, as headline numbers. Answers \"how are we doing\" in the terms the team already tracks. Each panel shows its id.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -2111,11 +1976,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -2175,7 +2035,7 @@
   {
    "name": "get_error_timeline",
    "title": "Get error timeline",
-   "description": "How many errors arrived over time, by level, for the issues list_issues would list under the same filters. Use it to see when a problem began, whether it is growing, and whether a release made it better or worse; then list_issues for which issues those are.",
+   "description": "How many errors arrived over time, by level, for the issues that match the filters. Shows when a problem began, whether it is growing, and whether a release made it better or worse.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -2191,7 +2051,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "status": {
       "type": "string",
@@ -2243,11 +2103,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -2304,7 +2159,7 @@
   {
    "name": "get_heartbeat_runs",
    "title": "Get heartbeat runs",
-   "description": "The runs of a heartbeat monitor, newest first: when each began, its run id, whether it finished, failed, timed out or was missed, how long it took, its environment and release, and the trace and issue it left behind. A failed run shows the end of the output the job sent. Pass `runId` for one run and its whole output tail. get_monitor has the monitor's state and schedule; this is its history.",
+   "description": "The runs of a heartbeat monitor, newest first: when each began, its run id, whether it finished, failed, timed out or was missed, how long it took, its environment and release, and the trace and issue it left behind. A failed run shows the end of the output the job sent. With `runId` it returns one run and its whole output tail.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -2345,11 +2200,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -2409,7 +2259,7 @@
   {
    "name": "get_incident",
    "title": "Get incident",
-   "description": "One incident or maintenance window from list_incidents, with every update posted on it, newest first, and who posted it. Use get_monitor on an affected monitor for the failing checks behind it.",
+   "description": "One incident or maintenance window, with every update posted on it, newest first, and who posted it.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -2417,11 +2267,6 @@
       "type": "string",
       "pattern": "^\\d{1,19}$",
       "description": "The incident, from list_incidents."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -2440,7 +2285,7 @@
   {
    "name": "get_install_guide",
    "title": "Get install guide",
-   "description": "The step-by-step guide for setting Tasalio up in the app you are working in: which SDK fits the stack, the recommended file layout and environment variables, defining the tracking plan as you add events, proving it with get_setup_status, and the handover telling the person where each variable goes. Call this first when asked to install, set up or audit Tasalio, and follow it. Tasalio's conventions (event and property naming, descriptions, how an event changes, releases and environments, identifying users and connecting the browser visit to the server) are section \"conventions\": read them before adding or changing a track() call.",
+   "description": "The step-by-step guide for setting Tasalio up in an app: which SDK fits the stack, the recommended file layout and environment variables, the tracking plan, how to prove that data arrives, and the handover telling the person where each variable goes. Tasalio's conventions (event and property naming, descriptions, how an event changes, releases and environments, identifying users and connecting the browser visit to the server) are section \"conventions\".",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -2457,13 +2302,8 @@
      },
      "project": {
       "type": "string",
-      "description": "Project handle (as in list_projects) or id. Optional when this connection is limited to one project or the workspace has only one. The guide then opens with what the team picked for this project to collect, so you set up only that.",
+      "description": "Project handle (as in list_projects) or id. Optional when this connection is limited to one project or the workspace has only one. The guide then opens with what the team picked for this project to collect.",
       "maxLength": 128
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -2500,11 +2340,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -2523,7 +2358,7 @@
   {
    "name": "get_log_facets",
    "title": "Get log facets",
-   "description": "The shape of the logs under a search, without reading lines: volume over time with its warnings and errors, and how many lines each level, service and environment wrote. `keys` counts the values of up to 10 attributes as well. It takes the filters of search_logs; use it to pick a filter before search_logs, or to see when a service turned noisy.",
+   "description": "The shape of the logs under a search, without reading lines: volume over time with its warnings and errors, and how many lines each level, service and environment wrote. `keys` counts the values of up to 10 attributes as well. Shows when a service turned noisy and which values there are to filter by.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -2539,7 +2374,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "search": {
       "type": "string",
@@ -2641,11 +2476,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -2702,7 +2532,7 @@
   {
    "name": "get_monitor",
    "title": "Get monitor",
-   "description": "One monitor from list_monitors: what it checks and how often (or a heartbeat's schedule, handle and ping URL), whether it is up or down now and why, the last 24 hours, its latest failures and its latest checks or runs.",
+   "description": "One monitor: what it checks and how often (or a heartbeat's schedule, handle and ping URL), whether it is up or down now and why, the last 24 hours, its latest failures and its latest checks or runs.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -2710,11 +2540,6 @@
       "type": "string",
       "pattern": "^\\d{1,19}$",
       "description": "The monitor, from list_monitors."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -2733,7 +2558,7 @@
   {
    "name": "get_panel",
    "title": "Get panel",
-   "description": "Read one saved panel in full over a window: every series and bucket of a trend, every step of a funnel, every cohort of a retention table, or the rows of a query. get_board gives each panel's headline numbers and its id; this is the whole of one.",
+   "description": "Read one saved panel in full over a window: every series and bucket of a trend, every step of a funnel, every cohort of a retention table, or the rows of a query.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -2768,11 +2593,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -2832,7 +2652,7 @@
   {
    "name": "get_project_keys",
    "title": "Get project keys",
-   "description": "The keys installing Tasalio needs: the project's public key (TASALIO_KEY in a browser or mobile app) with the ingest host, the Sentry-compatible DSN and the Bugsnag-compatible endpoints, and whether a secret key (TASALIO_KEY on a server) and a CLI key (TASALIO_CLI_KEY, a secret that uploads source maps) exist, with each key's id. A secret's value is never returned here: create_api_key makes or rotates one and shows it once. Needs a connection that may make changes, held by a member or above.",
+   "description": "The keys installing Tasalio needs: the project's public key (TASALIO_KEY in a browser or mobile app) with the ingest host, the Sentry-compatible DSN and the Bugsnag-compatible endpoints, and whether a secret key (TASALIO_KEY on a server) and a CLI key (TASALIO_CLI_KEY, a secret that uploads source maps) exist, with each key's id. A secret's value is never returned: it is shown once, when the key is made. Needs a connection that may make changes, held by a member or above.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -2840,11 +2660,6 @@
       "type": "string",
       "description": "Project handle (as in list_projects) or id. Optional when this connection is limited to one project or the workspace has only one.",
       "maxLength": 128
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -2860,7 +2675,7 @@
   {
    "name": "get_replay",
    "title": "Get replay",
-   "description": "One session recording read as a timeline, one line per moment with its offset: pages and navigations, clicks on named elements, typing (never what was typed), scrolls, console lines, failed or slow requests, errors, rage and dead clicks, and idle gaps. Takes the id from list_replays or a Tasalio recording link as pasted (its ?t= becomes `around`). Pass `around` (ms into the recording) to read only the part near it, e.g. the moment of an error.",
+   "description": "One session recording read as a timeline, one line per moment with its offset: pages and navigations, clicks on named elements, typing (never what was typed), scrolls, console lines, failed or slow requests, errors, rage and dead clicks, and idle gaps. Takes a recording id or a Tasalio recording link (its ?t= becomes `around`). With `around` (ms into the recording) it returns only the part near it, e.g. the moment of an error.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -2885,11 +2700,6 @@
       "minimum": 5000,
       "maximum": 1800000,
       "description": "With `around`: how many milliseconds to show, centred on it. Default 60000."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -2908,7 +2718,7 @@
   {
    "name": "get_schema",
    "title": "Get schema",
-   "description": "What a project tracks (or several, with `projects`, each under its own heading): event names with their volume over the last 30 days, the payload properties each event carries, user trait keys, and the columns and functions TasalioQL (run_sql) accepts. Call before any query so names are real. Pass `event` to see every property of one event, or `propertyKey` to see that property's most common values, which is how you find the exact spelling of one before filtering on it. Properties the team hid from agents are left out and refused in queries: do not reach them another way.",
+   "description": "What a project tracks (or several, with `projects`, each under its own heading): event names with their volume over the last 30 days, the payload properties each event carries, user trait keys, and the columns and functions TasalioQL accepts. With `event` it returns every property of one event; with `propertyKey`, that property's most common values in their exact spelling. Properties the team hid from agents are left out and refused in queries.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -2924,7 +2734,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "event": {
       "type": "string",
@@ -2955,11 +2765,6 @@
       "minimum": 1,
       "maximum": 100,
       "description": "With `propertyKey`: how many values, default 30."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -3016,7 +2821,7 @@
   {
    "name": "get_setup_status",
    "title": "Get setup status",
-   "description": "Check a project's Tasalio install from the data that actually arrived: events and errors received, users identified, releases and environments tagged, source maps for the latest release, items the SDK dropped, and key events described. Each gap comes with the next step. Call it after installing, and again after each fix, until nothing is left to do.",
+   "description": "Check a project's Tasalio install from the data that actually arrived: events and errors received, users identified, releases and environments tagged, source maps for the latest release, items the SDK dropped, and key events described. Each gap comes with the next step.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -3024,11 +2829,6 @@
       "type": "string",
       "description": "Project handle (as in list_projects) or id. Optional when this connection is limited to one project or the workspace has only one.",
       "maxLength": 128
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -3044,7 +2844,7 @@
   {
    "name": "get_trace",
    "title": "Get trace",
-   "description": "One request or job, followed through the services it touched: an outline with what took the time, what failed, queries run many times, the log lines written inside it and the issues captured in it. Takes the trace id from list_requests, search_logs, an issue, or a Tasalio trace link as pasted. With `spanId` it is everything about one span: attributes, events, stack trace and its own log lines.",
+   "description": "One request or job, followed through the services it touched: an outline with what took the time, what failed, queries run many times, the log lines written inside it and the issues captured in it. Takes a trace id or a Tasalio trace link. With `spanId` it is everything about one span: attributes, events, stack trace and its own log lines.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -3062,11 +2862,6 @@
       "type": "string",
       "description": "Project handle (as in list_projects) or id. Optional when this connection is limited to one project or the workspace has only one.",
       "maxLength": 128
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -3088,13 +2883,7 @@
    "description": "This month's usage and cost so far, per product (events, errors, replays, logs, monitors): used, the free allowance, what is billable, its cost, the spend cap and whether it stopped at the cap; for admins, which projects use events and errors. Money is in US dollars.",
    "inputSchema": {
     "type": "object",
-    "properties": {
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
-     }
-    },
+    "properties": {},
     "additionalProperties": false
    },
    "outputSchema": {
@@ -3149,7 +2938,7 @@
   {
    "name": "invite_member",
    "title": "Invite member",
-   "description": "Invite someone to the workspace by email: Tasalio mails them a link, and once they accept they read (and, above viewer, change) the projects given, or every project when none are named. An agent invites a member or a viewer only; a person grants any other role. Inviting again renews a pending invite. Only invite an address the user gave you.",
+   "description": "Invite someone to the workspace by email: Tasalio mails them a link, and once they accept they read (and, above viewer, change) the projects given, or every project when none are named. An agent can invite a member or a viewer only; a person grants any other role. Inviting again renews a pending invite.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -3179,11 +2968,6 @@
        "maxLength": 128
       },
       "maxItems": 50
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -3203,7 +2987,7 @@
   {
    "name": "list_actors",
    "title": "List actors",
-   "description": "The people behind a number. `of: \"event\"`: who did an event. `of: \"funnel\"`: who completed `step` steps of a funnel or more, or exactly that many with `dropped`; give the steps query_funnel was given. `of: \"retention\"`: who is in the cohort that began on `cohort`, or those of it who came back in `cohortPeriod`; give the events query_retention was given. Use the same window as the query the number came from. Each person comes with how many events they sent in the window and when they were last seen, the most active first; read one with browse_events or list_replays. People known only by a hashed address are counted, never listed.",
+   "description": "The people behind a number. `of: \"event\"`: who did an event. `of: \"funnel\"`: who completed `step` steps of a funnel or more, or exactly that many with `dropped`. `of: \"retention\"`: who is in the cohort that began on `cohort`, or those of it who came back in `cohortPeriod`. The people match a funnel or retention number when the steps or events and the window are the same. Each person comes with how many events they sent in the window and when they were last seen, the most active first. People known only by a hashed address are counted, never listed.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -3219,7 +3003,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "of": {
       "type": "string",
@@ -3868,11 +3652,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -3932,7 +3711,7 @@
   {
    "name": "list_alerts",
    "title": "List alerts",
-   "description": "Every alert in the project with what it reads, when it fires and whether it is on, what fired in the last 24 hours, and the saved channels an alert can post to. One alert in full, or an issue's fix check, is get_alert.",
+   "description": "Every alert in the project with what it reads, when it fires and whether it is on, what fired in the last 24 hours, and the saved channels an alert can post to.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -3940,11 +3719,6 @@
       "type": "string",
       "description": "Project handle (as in list_projects) or id. Optional when this connection is limited to one project or the workspace has only one.",
       "maxLength": 128
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -4001,7 +3775,7 @@
   {
    "name": "list_boards",
    "title": "List boards",
-   "description": "The boards whose panels read from a project, or from any of several with `projects`. A board shows what the team already decided matters; read one with get_board.",
+   "description": "The boards whose panels read from a project, or from any of several with `projects`. A board shows what the team already decided matters.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -4017,12 +3791,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      }
     },
     "additionalProperties": false
@@ -4079,7 +3848,7 @@
   {
    "name": "list_dropoff_replays",
    "title": "List drop-off replays",
-   "description": "Session recordings of the people who left a funnel at one step: they completed `dropAt` steps and not the next, within the conversion window. Give the same steps as query_funnel, read where the drop is there, then watch what those people did with get_replay. Recordings are matched by person, so a person who dropped may have several, and one who was never recorded has none.",
+   "description": "Session recordings of the people who left a funnel at one step: they completed `dropAt` steps and not the next, within the conversion window. The steps are those of the funnel. Recordings are matched by person, so a person who dropped may have several, and one who was never recorded has none.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -4095,7 +3864,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "steps": {
       "type": "array",
@@ -4700,11 +4469,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -4765,7 +4529,7 @@
   {
    "name": "list_incidents",
    "title": "List incidents",
-   "description": "A project's incidents and maintenance windows from the last 90 days, open ones first: phase, when it started and ended, whether someone acknowledged it, whether the status page shows it, and the monitors it affects. A monitor that goes down opens an incident by itself. The updates of one are get_incident.",
+   "description": "A project's incidents and maintenance windows from the last 90 days, open ones first: phase, when it started and ended, whether someone acknowledged it, whether the status page shows it, and the monitors it affects. A monitor that goes down opens an incident by itself.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -4773,11 +4537,6 @@
       "type": "string",
       "description": "Project handle (as in list_projects) or id. Optional when this connection is limited to one project or the workspace has only one.",
       "maxLength": 128
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -4834,7 +4593,7 @@
   {
    "name": "list_issue_occurrences",
    "title": "List issue occurrences",
-   "description": "Recent individual occurrences of one issue, newest first: when, which user and session, release, environment, page, browser and OS, and a link to the session recording when one was stored. Use it to spot a pattern (one browser, one release, one customer) or to pick a user or session to follow in browse_events.",
+   "description": "Recent individual occurrences of one issue, newest first: when, which user and session, release, environment, page, browser and OS, and a link to the session recording when one was stored. Shows whether they share a browser, a release or a customer.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -4852,11 +4611,6 @@
      "cursor": {
       "type": "string",
       "maxLength": 256
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -4916,7 +4670,7 @@
   {
    "name": "list_issue_rules",
    "title": "List issue rules",
-   "description": "A project's error rules. Ignore rules drop a matching error at ingest, so it never becomes an issue. Grouping rules put every matching error in one issue named by the rule, tried oldest first, the first match winning over the SDK's fingerprint. Change them with save_issue_rule and delete_issue_rule.",
+   "description": "A project's error rules. Ignore rules drop a matching error at ingest, so it never becomes an issue. Grouping rules put every matching error in one issue named by the rule, tried oldest first, the first match winning over the SDK's fingerprint.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -4924,11 +4678,6 @@
       "type": "string",
       "description": "Project handle (as in list_projects) or id. Optional when this connection is limited to one project or the workspace has only one.",
       "maxLength": 128
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -4985,7 +4734,7 @@
   {
    "name": "list_issues",
    "title": "List issues",
-   "description": "Error-tracking issues (errors grouped by fingerprint) for a project, or across several with `projects`, with occurrences and affected users inside the window. Default: open issues (unresolved + regressed) sorted by occurrences over the last 14 days. Follow up with get_issue for the stack trace.",
+   "description": "Error-tracking issues (errors grouped by fingerprint) for a project, or across several with `projects`, with occurrences and affected users inside the window. Default: open issues (unresolved + regressed) sorted by occurrences over the last 14 days.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -5001,7 +4750,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "status": {
       "type": "string",
@@ -5073,11 +4822,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -5134,16 +4878,10 @@
   {
    "name": "list_members",
    "title": "List members",
-   "description": "The workspace's members (name, email, role, and the projects a member is limited to) and its pending invites. update_issue's `assignee` takes these emails; invite_member and remove_member act on them.",
+   "description": "The workspace's members (name, email, role, and the projects a member is limited to) and its pending invites.",
    "inputSchema": {
     "type": "object",
-    "properties": {
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
-     }
-    },
+    "properties": {},
     "additionalProperties": false
    },
    "outputSchema": {
@@ -5198,7 +4936,7 @@
   {
    "name": "list_monitors",
    "title": "List monitors",
-   "description": "Uptime checks and heartbeats: whether each is up or down now, why the last failure failed, uptime and p95 response time over 24 hours and 30 days, and certificate expiry. One monitor's settings, checks and failures are get_monitor. Checks run from Gravelines, France; a check is down after two failures in a row, a heartbeat as soon as a run fails, is missed or overruns.",
+   "description": "Uptime checks and heartbeats: whether each is up or down now, why the last failure failed, uptime and p95 response time over 24 hours and 30 days, and certificate expiry. Checks run from Gravelines, France; a check is down after two failures in a row, a heartbeat as soon as a run fails, is missed or overruns.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -5206,11 +4944,6 @@
       "type": "string",
       "description": "Project handle (as in list_projects) or id. Optional when this connection is limited to one project or the workspace has only one.",
       "maxLength": 128
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -5267,16 +5000,10 @@
   {
    "name": "list_projects",
    "title": "List projects",
-   "description": "List the Tasalio projects this connection can read (a project is one app or site sending events and errors), with the workspace plan and what this connection is allowed to do. Call this first when you do not know the project handle.",
+   "description": "List the Tasalio projects this connection can read (a project is one app or site sending events and errors), with the workspace plan and what this connection is allowed to do. Each comes with its handle, which other calls take as `project`.",
    "inputSchema": {
     "type": "object",
-    "properties": {
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
-     }
-    },
+    "properties": {},
     "additionalProperties": false
    },
    "outputSchema": {
@@ -5331,7 +5058,7 @@
   {
    "name": "list_releases",
    "title": "List releases",
-   "description": "Releases a project first saw inside the window, newest first, with the issues first seen on each, the issues that regressed in it, and its crash-free sessions (the share of sessions on it with no unhandled error). Use it to tell whether a deploy brought new errors; then list_issues with `release` for the issues themselves.",
+   "description": "Releases a project first saw inside the window, newest first, with the issues first seen on each, the issues that regressed in it, and its crash-free sessions (the share of sessions on it with no unhandled error). Shows whether a deploy brought new errors.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -5352,11 +5079,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -5413,7 +5135,7 @@
   {
    "name": "list_replays",
    "title": "List replays",
-   "description": "Session recordings (what visitors saw and did, from the browser SDK's replay integration), newest first, with length, active time, user, first page, clicks, errors, and rage and dead clicks. Filter by user, page, errors or length. Follow up with get_replay to read one as a timeline.",
+   "description": "Session recordings (what visitors saw and did, from the browser SDK's replay integration), newest first, with length, active time, user, first page, clicks, errors, and rage and dead clicks. Filter by user, page, errors or length.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -5429,7 +5151,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "user": {
       "type": "string",
@@ -5472,11 +5194,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -5533,7 +5250,7 @@
   {
    "name": "list_request_examples",
    "title": "List request examples",
-   "description": "Single requests, each with the trace id get_trace reads: the failed ones, the slow ones, one status class, one user or session, or only the requests whose trace ran one database statement. list_requests says which routes are slow or failing; this finds the requests to look at.",
+   "description": "Single requests, each with its trace id: the failed ones, the slow ones, one status class, one user or session, or only the requests whose trace ran one database statement.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -5549,7 +5266,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "name": {
       "type": "string",
@@ -5679,11 +5396,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -5740,7 +5452,7 @@
   {
    "name": "list_requests",
    "title": "List requests",
-   "description": "Where the servers are entered: each route or job with how often, how slow (p50, p95) and how broken it is, beside the same before. `compare: \"release\"` sets the newest (or named) release against the others, which is the question after a deploy. Give `name` to get single requests of one route instead, slowest, failed or newest, each with the trace id get_trace reads.",
+   "description": "Where the servers are entered: each route or job with how often, how slow (p50, p95) and how broken it is, beside the same before. `compare: \"release\"` sets the newest (or named) release against the others, which is the question after a deploy. With `name` it returns single requests of one route instead, slowest, failed or newest, each with its trace id.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -5756,7 +5468,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "name": {
       "type": "string",
@@ -5824,11 +5536,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -5885,7 +5592,7 @@
   {
    "name": "list_saved_views",
    "title": "List saved views",
-   "description": "The filter sets the team saved on the Logs, Requests and Recordings pages, each with its name, what it filters by and its link. A saved view is how the team already looks at its data: read them before inventing a filter.",
+   "description": "The filter sets the team saved on the Logs, Requests and Recordings pages, each with its name, what it filters by and its link. A saved view is how the team already looks at its data.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -5897,11 +5604,6 @@
        "replays"
       ],
       "description": "Only this page's views. Default all three."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -5958,7 +5660,7 @@
   {
    "name": "merge_issues",
    "title": "Merge issues",
-   "description": "Merge issues of one project that are the same bug into one: the issue seen most survives and takes the others' occurrences, comments, ticket links and alerts, and their fingerprints group into it from then on. Or undo one merge with `unmerge`: new occurrences go back to their own issue, which reopens; the ones already moved stay. Only merge issues the user agreed are the same.",
+   "description": "Merge issues of one project that are the same bug into one: the issue seen most survives and takes the others' occurrences, comments, ticket links and alerts, and their fingerprints group into it from then on. Or undo one merge with `unmerge`: new occurrences go back to their own issue, which reopens; the ones already moved stay.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -5992,11 +5694,6 @@
        "mergedId"
       ],
       "additionalProperties": false
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -6012,7 +5709,7 @@
   {
    "name": "post_incident_update",
    "title": "Post incident update",
-   "description": "Post an update on an incident or maintenance window from list_incidents. It shows on the public status page and, unless notify is false, is emailed to its subscribers, so post only text the user wrote or approved. Phase resolved (or completed for maintenance) closes it.",
+   "description": "Post an update on an incident or maintenance window. It shows on the public status page and, unless notify is false, is emailed to its subscribers. Phase resolved (or completed for maintenance) closes it.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -6043,11 +5740,6 @@
      "notify": {
       "type": "boolean",
       "description": "Email the status page subscribers. Default true."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -6084,7 +5776,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "steps": {
       "type": "array",
@@ -6698,11 +6390,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -6762,7 +6449,7 @@
   {
    "name": "query_lifecycle",
    "title": "Query lifecycle",
-   "description": "Where each period's active people came from, and who it lost. For every day, week or month of the window: new (did the event for the first time in the history this plan keeps), returning (also did it the period before), resurrecting (had done it earlier, but not the period before) and dormant (did it the period before and not in this one). Active is new plus returning plus resurrecting. Use it to tell growth from churn behind a flat active-users line.",
+   "description": "Where each period's active people came from, and who it lost. For every day, week or month of the window: new (did the event for the first time in the history this plan keeps), returning (also did it the period before), resurrecting (had done it earlier, but not the period before) and dormant (did it the period before and not in this one). Active is new plus returning plus resurrecting. Tells growth from churn behind a flat active-users line.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -6778,7 +6465,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "event": {
       "type": "string",
@@ -7052,11 +6739,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -7113,7 +6795,7 @@
   {
    "name": "query_paths",
    "title": "Query paths",
-   "description": "The commonest sequences of events people did after an event, or before it: what they do next after signing up, or what led to a cancellation. A path starts at each person's first `start` in the window and runs for one hour, up to `steps` events; the same event twice in a row counts once, and engagement pings are left out. With `by: \"page\"` it reads page views instead, and `start` is a page path. Use query_funnel when the steps are known; this finds them.",
+   "description": "The commonest sequences of events people did after an event, or before it: what they do next after signing up, or what led to a cancellation. A path starts at each person's first `start` in the window and runs for one hour, up to `steps` events; the same event twice in a row counts once, and engagement pings are left out. With `by: \"page\"` it reads page views instead, and `start` is a page path. The steps need not be known beforehand.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -7129,7 +6811,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "start": {
       "type": "string",
@@ -7431,11 +7113,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -7495,7 +7172,7 @@
   {
    "name": "query_retention",
    "title": "Query retention",
-   "description": "Cohort retention: users who did targetEvent in a period form a cohort, and the table shows what share of each cohort did returningEvent in each later period. Use it for \"do people come back\" and \"did retention improve after the change\".",
+   "description": "Cohort retention: users who did targetEvent in a period form a cohort, and the table shows what share of each cohort did returningEvent in each later period. Answers \"do people come back\" and \"did retention improve after the change\".",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -7511,7 +7188,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "targetEvent": {
       "type": "string",
@@ -7796,11 +7473,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -7861,7 +7533,7 @@
   {
    "name": "query_spans",
    "title": "Query spans",
-   "description": "Where the time goes inside an app: every span, not only incoming requests, grouped by service and route, or by up to three of service, route, name, kind, status, db_system, http_method, http_status, environment and release. Each group comes with how many spans ran, how many failed, p50, p95 and the time they took in all. Use it to find the database call or outgoing request a slow route spends its time in; list_requests compares routes over time and get_trace reads one request.",
+   "description": "Where the time goes inside an app: every span, not only incoming requests, grouped by service and route, or by up to three of service, route, name, kind, status, db_system, http_method, http_status, environment and release. Each group comes with how many spans ran, how many failed, p50, p95 and the time they took in all. Shows which database call or outgoing request a slow route spends its time in.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -7877,7 +7549,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "service": {
       "type": "string",
@@ -7916,7 +7588,7 @@
      "filters": {
       "type": "array",
       "maxItems": 10,
-      "description": "Narrow by a span column (name, kind, status, http_method, http_route, http_status, db_system, duration_ms), by trace_id, session_id or user with EQ, or by an attribute (\"attributes.<key>\", \"resource.<key>\").",
+      "description": "Narrow by a span column (name, kind, status, http_method, http_route, http_status, db_system, duration_ms), user (EQ), or an attribute (\"attributes.<key>\", \"resource.<key>\").",
       "items": {
        "type": "object",
        "additionalProperties": false,
@@ -7978,11 +7650,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -8039,7 +7706,7 @@
   {
    "name": "query_stickiness",
    "title": "Query stickiness",
-   "description": "How often people come back within a window: of the people who did an event, how many did it on exactly 1 day, 2 days, 3 days and so on, or in that many weeks or months. A person counts once per period however many times they did it. Use it for \"is this a habit or a one-off\" and to compare a feature before and after a change.",
+   "description": "How often people come back within a window: of the people who did an event, how many did it on exactly 1 day, 2 days, 3 days and so on, or in that many weeks or months. A person counts once per period however many times they did it. Answers \"is this a habit or a one-off\".",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -8055,7 +7722,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "event": {
       "type": "string",
@@ -8329,11 +7996,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -8390,7 +8052,7 @@
   {
    "name": "query_trends",
    "title": "Query trends",
-   "description": "Metrics over time: event counts, unique users or sessions, the sum, average or p95 of a numeric property, optionally split by a property (one breakdown for every series, or each series by its own) and compared to the previous period. The workhorse for \"how many / how much / is it growing\" questions. interval \"total\" returns one de-duplicated number per series for the whole window.",
+   "description": "Metrics over time: event counts, unique users or sessions, the sum, average or p95 of a numeric property, optionally split by a property (one breakdown for every series, or each series by its own) and compared to the previous period. Answers \"how many\", \"how much\" and \"is it growing\". interval \"total\" returns one de-duplicated number per series for the whole window.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -8406,7 +8068,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "series": {
       "type": "array",
@@ -9049,11 +8711,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -9113,7 +8770,7 @@
   {
    "name": "query_web",
    "title": "Query web",
-   "description": "Web analytics as the Web analytics page shows it. `section`: \"overview\" (visitors, visits, pageviews, views per visit, bounce rate, visit duration, against the previous period), \"pages\" (top, entry and exit pages), \"sources\" (channels, referring sources, UTM campaigns), \"places\" (countries, cities), \"devices\" (device types, browsers, systems), \"vitals\" (LCP, INP, CLS at p75, overall and by page), \"goals\" (each goal's visitors and conversion rate) or \"live\" (visitors in the last 5 minutes). Over several projects the numbers are combined; goals name their project. For anything else, query_trends reads the same web metrics.",
+   "description": "Web analytics as the Web analytics page shows it. `section`: \"overview\" (visitors, visits, pageviews, views per visit, bounce rate, visit duration, against the previous period), \"pages\" (top, entry and exit pages), \"sources\" (channels, referring sources, UTM campaigns), \"places\" (countries, cities), \"devices\" (device types, browsers, systems), \"vitals\" (LCP, INP, CLS at p75, overall and by page), \"goals\" (each goal's visitors and conversion rate) or \"live\" (visitors in the last 5 minutes). Over several projects the numbers are combined; goals name their project.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -9142,7 +8799,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "filters": {
       "description": "Narrow every number, e.g. to one page: {combinator: \"AND\", filters: [{property: {scope: \"context\", key: \"page_path\"}, op: \"eq\", values: [\"/pricing\"]}]}.",
@@ -9238,11 +8895,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -9302,7 +8954,7 @@
   {
    "name": "remove_member",
    "title": "Remove member",
-   "description": "Remove a member from the workspace by email, or cancel a pending invite to that email. A removed member loses access at once and their AI agent connections to this workspace end too; inviting them again is the only way back. Only when the user asked for it; name the person before you do.",
+   "description": "Remove a member from the workspace by email, or cancel a pending invite to that email. A removed member loses access at once and their AI agent connections to this workspace end too; inviting them again is the only way back.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -9310,11 +8962,6 @@
       "type": "string",
       "maxLength": 254,
       "description": "As list_members shows it."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -9333,7 +8980,7 @@
   {
    "name": "restore",
    "title": "Restore",
-   "description": "Bring back a board (with the panels its delete took) or a panel deleted in the last 30 days, with the same id, by the id delete_board or delete_panel named. Use it when the user wants a deletion undone.",
+   "description": "Bring back a board (with the panels its delete took) or a panel deleted in the last 30 days, with the same id.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -9348,11 +8995,6 @@
       "type": "string",
       "pattern": "^\\d{1,19}$",
       "description": "The deleted board or panel."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -9372,7 +9014,7 @@
   {
    "name": "revoke_api_key",
    "title": "Revoke api key",
-   "description": "Revoke a project API key at once: data sent with it is refused from then on, and it cannot be brought back. Only when the person asked for it, or agreed when you proposed it; to replace a key without a gap, use create_api_key with rotate instead.",
+   "description": "Revoke a project API key at once: data sent with it is refused from then on, and it cannot be brought back. Replacing a key without a gap is a rotation, not a revocation.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -9380,11 +9022,6 @@
       "type": "string",
       "pattern": "^\\d{1,19}$",
       "description": "The key's id, from get_project_keys."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -9403,7 +9040,7 @@
   {
    "name": "revoke_board_share",
    "title": "Revoke board share",
-   "description": "End every live share link of a board: the public addresses a person made in Tasalio stop working at once, and nobody outside the workspace can open the board until a person shares it again. It cannot be undone. Only when the user asked for it; name the board before you do.",
+   "description": "End every live share link of a board: the public addresses a person made in Tasalio stop working at once, and nobody outside the workspace can open the board until a person shares it again. It cannot be undone.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -9411,11 +9048,6 @@
       "type": "string",
       "pattern": "^\\d{1,19}$",
       "description": "From list_boards."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -9434,7 +9066,7 @@
   {
    "name": "run_sql",
    "title": "Run sql",
-   "description": "Run a read-only TasalioQL SELECT over the project's data, for anything query_trends, query_funnel and query_retention cannot express; start with those, since what they run is what a board panel should be. A ClickHouse-flavoured subset: WHERE, GROUP BY, HAVING, ORDER BY, LIMIT, DISTINCT, IN, LIKE and allowlisted functions (count, uniq, sum, avg, quantile(0.95)(x), countIf, toStartOfDay…); no joins, subqueries, CTEs or INTERVAL, so filter time as `timestamp > now() - 86400 * 7`. Payload properties are `properties.<key>`, user traits `user.<key>`. Tenant scoping and plan retention are applied automatically. Call get_schema first for columns, functions and property names, and aggregate in SQL rather than paging through raw rows.",
+   "description": "Run a read-only TasalioQL SELECT over the project's data, for questions the trends, funnel and retention queries cannot express. A ClickHouse-flavoured subset: WHERE, GROUP BY, HAVING, ORDER BY, LIMIT, DISTINCT, IN, LIKE and allowlisted functions (count, uniq, sum, avg, quantile(0.95)(x), countIf, toStartOfDay…); no joins, subqueries, CTEs or INTERVAL; time is filtered as `timestamp > now() - 86400 * 7`. Payload properties are `properties.<key>`, user traits `user.<key>`. Tenant scoping and plan retention are applied automatically.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -9450,7 +9082,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "query": {
       "type": "string",
@@ -9467,11 +9099,6 @@
       "type": "string",
       "description": "The cursor from a previous page, to continue.",
       "maxLength": 64
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -9531,7 +9158,7 @@
   {
    "name": "save_issue_rule",
    "title": "Save issue rule",
-   "description": "Add an error rule to a project, or change one from list_issue_rules by passing its `id`. kind \"ignore\" drops every matching error at ingest, in every environment or one: it never becomes an issue, never alerts and is not stored, so only ignore noise the user named. kind \"grouping\" puts every matching error in one issue named `name` (rules with one name share it), tried oldest first and winning over the SDK's fingerprint; issues already stored are not regrouped. Either applies within a minute to errors that arrive from then on. Values match case-insensitively.",
+   "description": "Add an error rule to a project, or change the one whose `id` is given. kind \"ignore\" drops every matching error at ingest, in every environment or one: it never becomes an issue, never alerts and is not stored. kind \"grouping\" puts every matching error in one issue named `name` (rules with one name share it), tried oldest first and winning over the SDK's fingerprint; issues already stored are not regrouped. Either applies within a minute to errors that arrive from then on. Values match case-insensitively.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -9588,11 +9215,6 @@
       "minLength": 1,
       "maxLength": 128,
       "description": "grouping: what the matching errors are grouped as."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -9614,7 +9236,7 @@
   {
    "name": "save_view",
    "title": "Save view",
-   "description": "Save a filter set on the Logs, Requests or Recordings page under a name, for the whole workspace. Saving under a name the page already has replaces that view, so read list_saved_views first and only replace one when the user asked. `query` is the page's address query, as in the links search_logs and list_requests return.",
+   "description": "Save a filter set on the Logs, Requests or Recordings page under a name, for the whole workspace. Saving under a name the page already has replaces that view for everyone. `query` is the page's address query, as in a link to that page.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -9636,11 +9258,6 @@
       "minLength": 1,
       "maxLength": 2000,
       "description": "The filters as the page's address carries them, e.g. \"level=error&service=api\"."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -9661,7 +9278,7 @@
   {
    "name": "schedule_maintenance",
    "title": "Schedule maintenance",
-   "description": "Schedule a maintenance window on the public status page. Between startsAt and endsAt the monitors it names raise no alerts, open no incidents and lose no uptime; it starts and completes by itself. Unless notify is false the status page subscribers are emailed now, when it starts and when it ends. Only when the user asked for it, with text they wrote or approved.",
+   "description": "Schedule a maintenance window on the public status page. Between startsAt and endsAt the monitors it names raise no alerts, open no incidents and lose no uptime; it starts and completes by itself. Unless notify is false the status page subscribers are emailed now, when it starts and when it ends.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -9702,11 +9319,6 @@
      "notify": {
       "type": "boolean",
       "description": "Email the status page subscribers. Default true."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -9728,7 +9340,7 @@
   {
    "name": "search_docs",
    "title": "Search docs",
-   "description": "Search Tasalio's own documentation: the ingest wire contract (api.md: endpoints, limits, status codes, retries, check-ins, webhooks), the install guide with its conventions, alerts, replay, logs and query-language sections, and the index of the docs pages. Returns the closest sections, each with where it is read in full. Use it for a question about how Tasalio works or what an SDK option or endpoint does; get_install_guide is still where setting an app up starts.",
+   "description": "Search Tasalio's own documentation: the ingest wire contract (api.md: endpoints, limits, status codes, retries, check-ins, webhooks), the install guide with its conventions, alerts, replay, logs and query-language sections, and the index of the docs pages. Returns the closest sections, each with where it is read in full. Answers how Tasalio works and what an SDK option or endpoint does.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -9742,11 +9354,6 @@
       "minimum": 1,
       "maximum": 10,
       "description": "Sections to return. Default 5."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -9765,7 +9372,7 @@
   {
    "name": "search_logs",
    "title": "Search logs",
-   "description": "Application log lines from the servers (OpenTelemetry or Sentry SDKs). Without `lines` the answer is patterns: lines that read the same once ids and numbers are taken out, with how often, how bad and an example, which is the cheap way to see what a service is saying. With `lines` it is the lines themselves, newest first. Filter by text, level, service, release, trace, session, user, or any attribute. Read a line's trace with get_trace; count or group over logs with run_sql (`FROM logs`).",
+   "description": "Application log lines from the servers (OpenTelemetry or Sentry SDKs). Without `lines` the answer is patterns: lines that read the same once ids and numbers are taken out, with how often, how bad and an example. With `lines` it is the lines themselves, newest first. Filters: text, level, service, release, trace, session, user, or any attribute.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -9781,7 +9388,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "search": {
       "type": "string",
@@ -9889,11 +9496,6 @@
      "to": {
       "type": "string",
       "description": "Window end, ISO 8601. Default now."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -9950,7 +9552,7 @@
   {
    "name": "send_feedback",
    "title": "Send feedback",
-   "description": "Send a message to the people who build Tasalio, in the name of the person who connected this agent: a bug, a missing feature, a tool that answered wrongly. They answer that person by email. Only when the user asked for it; show them the text first, and leave out anything captured from their own users.",
+   "description": "Send a message to the people who build Tasalio, in the name of the person who connected this agent: a bug, a missing feature, a tool that answered wrongly. They answer that person by email. The message is sent as written.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -9958,12 +9560,7 @@
       "type": "string",
       "minLength": 2,
       "maxLength": 4000,
-      "description": "What happened or what is missing, in plain text, as the user approved it."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
+      "description": "What happened or what is missing, in plain text."
      }
     },
     "additionalProperties": false,
@@ -9982,7 +9579,7 @@
   {
    "name": "set_project_notes",
    "title": "Set project notes",
-   "description": "Write the project's notes for AI agents: what the product does and for whom, the flows that matter (signup, activation, the paid action), what counts as an active user, and anything that makes the data easy to misread. Write them from the codebase during setup, in plain sentences, up to 2,000 characters; they replace the current notes, so read them in get_schema first and keep what the team wrote. Every later agent reads them before the data.",
+   "description": "Write the project's notes for AI agents: what the product does and for whom, the flows that matter (signup, activation, the paid action), what counts as an active user, and anything that makes the data easy to misread. Plain sentences, up to 2,000 characters. They replace the current notes, the team's included, and are shown with the project's schema.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -9994,11 +9591,6 @@
      "notes": {
       "type": "string",
       "maxLength": 2000
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -10017,7 +9609,7 @@
   {
    "name": "set_spend_caps",
    "title": "Set spend caps",
-   "description": "Set this month's spend cap per product, in US dollars; \"none\" removes the cap. A cap stops only that product's ingest when its cost reaches it, and applies while a card is on file. Raising or removing a cap lets the bill grow, so confirm the amounts with the person first. Products left out keep their cap; get_usage shows the current ones.",
+   "description": "Set this month's spend cap per product, in US dollars; \"none\" removes the cap. A cap stops only that product's ingest when its cost reaches it, and applies while a card is on file. Raising or removing a cap lets the bill grow. Products left out keep their cap.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -10100,11 +9692,6 @@
        }
       ],
       "description": "Dollars a month, or \"none\" for no cap."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -10120,7 +9707,7 @@
   {
    "name": "test_alert",
    "title": "Test alert",
-   "description": "Send a sample notification for an alert from list_alerts now: to your own email and to every channel it posts to (Slack, webhooks, Discord), so a broken destination shows up before a real alert needs it. People reading those channels see it, marked as a test. Its creator or an admin only, once per 30 seconds. Only when the user asked.",
+   "description": "Send a sample notification for an alert now: to the connected person's email and to every channel it posts to (Slack, webhooks, Discord), so a broken destination shows up before a real alert needs it. People reading those channels see it, marked as a test. Its creator or an admin only, once per 30 seconds.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -10128,11 +9715,6 @@
       "type": "string",
       "pattern": "^\\d{1,19}$",
       "description": "The alert, from list_alerts."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -10151,7 +9733,7 @@
   {
    "name": "update_alert",
    "title": "Update alert",
-   "description": "Change an alert from list_alerts: any part of its query, condition, timing, recipients (workspace members) and channels (saved ids or \"#name\" in the connected Slack). Or hold its news with snoozeMinutes (0 ends a snooze; a week at most). With dryRun it saves nothing and says when the changed alert would have fired over the last 14 days. Switching an alert off is a person's, in Tasalio; delete one with delete_alert. Only change an alert when the user asked.",
+   "description": "Change an alert: any part of its query, condition, timing, recipients (workspace members) and channels (saved ids or \"#name\" in the connected Slack). Or hold its news with snoozeMinutes (0 ends a snooze; a week at most). With dryRun it saves nothing and says when the changed alert would have fired over the last 14 days. Only a person can switch an alert off, in Tasalio.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -10380,11 +9962,6 @@
      "dryRun": {
       "type": "boolean",
       "description": "Save nothing: replay the last 14 days through it and say when it would have fired."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -10403,7 +9980,7 @@
   {
    "name": "update_board",
    "title": "Update board",
-   "description": "Rename a board, rewrite the line under its title, change when it deletes itself, or lay its panels out. A board is a grid: every row spans the full width, its panels share it (one to four) at one height, equally unless you give widths. Pass `rows` to set the layout outright, top to bottom, as rows of panel ids from get_board; panels you leave out keep their order after them. Or pass `arrange` to straighten the rows as they read now. Pass only what changes. Panels are changed with update_panel and delete_panel.",
+   "description": "Rename a board, rewrite the line under its title, change when it deletes itself, or lay its panels out. A board is a grid: every row spans the full width, its panels share it (one to four) at one height, equally unless you give widths. `rows` sets the layout outright, top to bottom, as rows of panel ids; panels left out keep their order after them. `arrange` straightens the rows as they read now. Fields left out stay as they are.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -10479,11 +10056,6 @@
      "arrange": {
       "type": "boolean",
       "description": "Straighten the rows in their current order: numbers together, charts in pairs, one height per row."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -10502,7 +10074,7 @@
   {
    "name": "update_issue",
    "title": "Update issue",
-   "description": "Triage one issue or many at once: resolve (optionally in the release that ships the fix, or the next release when it has not shipped, so a later occurrence reopens it as a regression), ignore, reopen, snooze until a time, occurrence or user count, mute its alerts, assign it, or comment on its timeline. Release and environment options apply to one issue at a time. Only act on issues the user asked about.",
+   "description": "Triage one issue or many at once: resolve (optionally in the release that ships the fix, or the next release when it has not shipped, so a later occurrence reopens it as a regression), ignore, reopen, snooze until a time, occurrence or user count, mute its alerts, assign it, or comment on its timeline. Release and environment options apply to one issue at a time.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -10568,12 +10140,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 5000,
-      "description": "A note added to each issue's activity timeline, signed as you via this agent."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
+      "description": "A note added to each issue's activity timeline, signed as the connected person via this agent."
      }
     },
     "additionalProperties": false,
@@ -10592,7 +10159,7 @@
   {
    "name": "update_monitor",
    "title": "Update monitor",
-   "description": "Change a monitor from list_monitors: its target, schedule, interval, expected status, keyword or timing, or pause it (paused true) during planned work and resume it after. Fields left out stay as they are. To remove one, delete_monitor.",
+   "description": "Change a monitor: its target, schedule, interval, expected status, keyword or timing, or pause it (paused true) during planned work and resume it after. Fields left out stay as they are.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -10670,11 +10237,6 @@
      },
      "paused": {
       "type": "boolean"
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false,
@@ -10693,7 +10255,7 @@
   {
    "name": "update_panel",
    "title": "Update panel",
-   "description": "Change a panel on a board: its title, how it draws, its number format or what it shows. Pass only what changes; the rest stays as it is. The panel id is in get_board. To turn it into another type, pass `type` with the full spec for it, the same fields as create_panel. A changed panel is run and held to the same rules as create_panel before it is saved (structured types before SQL, one question per panel, the board's time range), and one that breaks them is refused with nothing changed.",
+   "description": "Change a panel on a board: its title, how it draws, its number format or what it shows. Fields left out stay as they are. With `type` and the full spec for it, it becomes another type. A changed panel is run and held to the same rules as a new one before it is saved (structured types before SQL, one question per panel, the board's time range), and one that breaks them is refused with nothing changed.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -10726,7 +10288,7 @@
        "text",
        "sql"
       ],
-      "description": "funnel, retention and trends first; sql only when they cannot express it."
+      "description": "What the panel shows. sql is for what no other type can express."
      },
      "chart": {
       "type": "string",
@@ -10787,7 +10349,7 @@
        "thresholds": {
         "type": "array",
         "maxItems": 5,
-        "description": "Up to five values the user named to read the panel against (a target, a limit, an error budget). A chart draws each as a dashed line in its colour; a number takes the colour of the highest one it has reached. Only values the user gave; never invent one.",
+        "description": "Up to five values to read the panel against (a target, a limit, an error budget). A chart draws each as a dashed line in its colour; a number takes the colour of the highest one it has reached.",
         "items": {
          "type": "object",
          "additionalProperties": false,
@@ -10816,21 +10378,21 @@
        "note": {
         "type": "string",
         "maxLength": 280,
-        "description": "One plain sentence under the title on how to read the panel or what changed. Your own words, never captured data."
+        "description": "One plain sentence under the title on how to read the panel or what changed. Shown to everyone who opens the board."
        }
       }
      },
      "trends": {
       "type": "object",
-      "description": "For type \"trends\": the arguments query_trends takes, without project, projects and the window. Run it there first."
+      "description": "For type \"trends\": the arguments query_trends takes, without project, projects and the window."
      },
      "funnel": {
       "type": "object",
-      "description": "For type \"funnel\": the arguments query_funnel takes, without project, projects and the window. Run it there first."
+      "description": "For type \"funnel\": the arguments query_funnel takes, without project, projects and the window."
      },
      "retention": {
       "type": "object",
-      "description": "For type \"retention\": the arguments query_retention takes, without project, projects and the window. Run it there first."
+      "description": "For type \"retention\": the arguments query_retention takes, without project, projects and the window."
      },
      "query": {
       "type": "string",
@@ -10873,12 +10435,7 @@
      "text": {
       "type": "string",
       "maxLength": 2000,
-      "description": "For type \"text\": the Markdown body. A heading for a row of panels, or a short note on how to read them. Your own words only: never paste captured data (error messages, payloads, URLs) into it."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
+      "description": "For type \"text\": the Markdown body. A heading for a row of panels, or a short note on how to read them. Shown to everyone who opens the board."
      }
     },
     "additionalProperties": false,
@@ -10897,7 +10454,7 @@
   {
    "name": "update_project_settings",
    "title": "Update project settings",
-   "description": "Change a project's settings, one object per group, giving only what changes: `services` (what the project collects), `filters` (browser noise, crawlers, extensions, internal IPs, ignored environments, IP hashing), `replay` (whether recordings are accepted, which sessions are recorded, masking, pages and trigger events), `logs`, `traces`, `web` (web analytics hosts, excluded paths, goals, the mailed report), `errors` (auto-resolve, repository links), `monthlyCaps` (admins only), `timezone` and `name`. A list replaces the whole list; [] clears it. The browser SDK's replay() reads the replay settings on each page load, so keep replay() bare in the code; an option passed there wins over these. Ask the person before switching recording on or widening it, and before dropping data with a filter or rule.",
+   "description": "Change a project's settings, one object per group, giving only what changes: `services` (what the project collects), `filters` (browser noise, crawlers, extensions, internal IPs, ignored environments, IP hashing), `replay` (whether recordings are accepted, which sessions are recorded, masking, pages and trigger events), `logs`, `traces`, `web` (web analytics hosts, excluded paths, goals, the mailed report), `errors` (auto-resolve, repository links), `monthlyCaps` (admins only), `timezone` and `name`. A list replaces the whole list; [] clears it. The browser SDK's replay() reads the replay settings on each page load; an option passed to replay() in the code wins over these. Switching recording on or widening it records more of what visitors do, and data dropped by a filter or rule is not stored.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -11300,11 +10857,6 @@
        }
       },
       "additionalProperties": false
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
@@ -11320,7 +10872,7 @@
   {
    "name": "whats_changed",
    "title": "What changed",
-   "description": "What changed in a project over a window against the one before, across analytics and errors; start here. Several projects pool with `projects` (every row then names its project). It covers traffic (events, active users, sessions), the events that rose, fell, appeared or stopped, error volume, new, regressed and fastest-growing issues, and the releases that shipped, and what the project's alerts said. Each row names the tool to go deeper.",
+   "description": "What changed in a project over a window against the one before, across analytics and errors. Several projects pool with `projects` (every row then names its project). It covers traffic (events, active users, sessions), the events that rose, fell, appeared or stopped, error volume, new, regressed and fastest-growing issues, and the releases that shipped, and what the project's alerts said.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -11336,7 +10888,7 @@
        "maxLength": 128
       },
       "maxItems": 50,
-      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. For one project use `project`; never pass both."
+      "description": "Project handles (as in list_projects) or ids, to read across several apps. Leave out for every project this connection can reach. Not combined with `project`, which names one."
      },
      "last": {
       "type": "string",
@@ -11346,11 +10898,6 @@
        "30d"
       ],
       "description": "Default \"7d\", compared with the 7 days before."
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "One sentence on why you are making this call, in terms of what the person asked. The workspace sees it in its agent activity log."
      }
     },
     "additionalProperties": false
