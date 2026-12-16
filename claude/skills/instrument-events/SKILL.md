@@ -14,8 +14,7 @@ agent in the repository.
 
 ## 1. Read what exists
 
-- `get_install_guide` with `section: "conventions"`: naming, properties, identity, how an event
-  changes. It is the rule.
+- `references/conventions.md`: naming, properties, identity, how an event changes. It is the rule.
 - `get_schema` for the project: the events already sent, their roles and descriptions, and the
   team's notes.
 - The app's Tasalio setup file. If there is none, set Tasalio up first (the `setup`

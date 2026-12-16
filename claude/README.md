@@ -50,7 +50,11 @@ for telling them, and for any consent the law requires.
 - **Your Git host**, when you ask for a fix: `debug-error` pushes a branch and opens a pull
   request with the diagnosis and the Tasalio issue link, through the tools you are signed in to.
 - **Your app**, once `setup` adds the Tasalio SDK, sends its own errors and events to Tasalio. The
-  packages come from your language's package registry.
+  packages come from your language's package registry, added with your own package manager.
+
+The setup instructions are files in this plugin (`skills/setup/references`); Claude does not fetch
+them. It looks up product documentation through Tasalio's `search_docs` tool. With your yes, `setup`
+adds a short note about Tasalio to your repository's `AGENTS.md`.
 
 [Documentation](https://tasalio.com/docs/mcp) · [Privacy](https://tasalio.com/legal/privacy) ·
 [Terms](https://tasalio.com/legal/terms) · john@tasalio.com

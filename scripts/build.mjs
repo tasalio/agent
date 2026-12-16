@@ -4,6 +4,7 @@
 //   node scripts/build.mjs --check                           fail if anything is stale or the repo holds a fact the server owns
 //   node scripts/build.mjs --clients <clients.ts> --mcp <mcp.ts>   also regenerate the connect skill's host list from the app's source
 //   node scripts/build.mjs --server <tasalio-rust>           also write the server's MCP prompts and refresh the eval mocks' tool list, guide and conventions from its source
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
@@ -39,6 +40,29 @@ const listFiles = (dir) =>
 
 const out = new Map();
 const prompts = [];
+const problems = [];
+
+const fixtures = 'evals/mocks/tasalio/fixtures';
+const guides = ['guide', 'conventions', 'logs', 'replay', 'agents-md'];
+if (opts.server) {
+  // The server fills the script tag from the newest published browser SDK; so does this, in the saved row's words.
+  const get = async (url) => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${url} answered ${res.status}`);
+    return res;
+  };
+  const { version } = await (await get('https://registry.npmjs.org/@tasalio/browser/latest')).json();
+  const src = `https://in.tasalio.com/sdk/${version}/tasalio.min.js`;
+  const sri = createHash('sha384').update(Buffer.from(await (await get(src)).arrayBuffer())).digest('base64');
+  const scriptTag = /^\| Pages with no build step \| (`<script .*) \|$/m.exec(read(`${fixtures}/guide.md`))[1]
+    .replace(/src="[^"]*"/, `src="${src}"`).replace(/integrity="[^"]*"/, `integrity="sha384-${sri}"`);
+  for (const name of guides) {
+    const text = readFileSync(join(opts.server, `resources/mcp/${name === 'guide' ? 'install' : name}.md`), 'utf8');
+    out.set(`${fixtures}/${name}.md`, text.replace('{script_tag}', () => scriptTag));
+  }
+}
+for (const [path, text] of bundledGuides()) out.set(path, text);
+
 for (const flow of flows) {
   const template = read(`templates/${flow.skill ?? flow.prompt.name}.md`);
   if (flow.skill) {
@@ -68,15 +92,12 @@ if (opts.server) {
   const from = (p) => readFileSync(join(opts.server, p), 'utf8');
   // The server serves its own copy of the prompts; this is where it comes from.
   out.set(relative(root, join(opts.server, 'resources/mcp/prompts.json')).split(sep).join('/'), promptsJson);
-  const fixtures = 'evals/mocks/tasalio/fixtures';
-  // The server fills the script tag from the newest published browser SDK; the saved row stands in for it.
-  const scriptTag = /^\| Pages with no build step \| (`<script .*) \|$/m.exec(read(`${fixtures}/guide.md`))[1];
-  out.set(`${fixtures}/guide.md`, from('resources/mcp/install.md').replace('{script_tag}', () => scriptTag));
-  out.set(`${fixtures}/conventions.md`, from('resources/mcp/conventions.md'));
   out.set('evals/mocks/tasalio/_tools.json', JSON.stringify(JSON.parse(from('tests/app/fixtures/mcp_tools_list.json')).result, null, 1) + '\n');
 }
 
-const problems = [];
+for (const [path, text] of out) {
+  if (path.startsWith('claude/')) problems.push(...refusedByTheDirectory(path, text));
+}
 if (opts.check) {
   for (const [path, text] of out) {
     if (!existsSync(join(root, path)) || read(path) !== text) problems.push(`${path} is stale: run node scripts/build.mjs`);
@@ -104,6 +125,33 @@ if (problems.length) {
 }
 console.log(opts.check ? 'ok' : `wrote ${out.size} files`);
 
+function bundledGuides() {
+  // Claude's directory refuses a plugin that has Claude fetch its instructions, so claude/ carries the server's guides,
+  // reworded where they point back at the server or run a package the project has not installed.
+  const edits = JSON.parse(read('templates/guide-edits.json'));
+  return guides.flatMap((name) => {
+    const source = `${fixtures}/${name}.md`;
+    let text = out.get(source) ?? read(source);
+    for (const [from, to] of edits[name] ?? []) {
+      if (text.split(from).length !== 2) problems.push(`templates/guide-edits.json: ${name}.md no longer holds once: ${from.slice(0, 80)}`);
+      text = text.replace(from, () => to);
+    }
+    // The packages table keeps the names; the repo's own package manager installs them.
+    if (name === 'guide') text = text.replace(/^\| App \| Package \| Install \|\n(?:\|.*\n)+/m, (table) => table.replace(/[^|]*\|$/gm, ''));
+    const bundled = [`claude/skills/setup/references/${name === 'guide' ? 'install' : name}.md`, text.trimEnd() + '\n'];
+    return name === 'conventions' ? [bundled, ['claude/skills/instrument-events/references/conventions.md', bundled[1]]] : [bundled];
+  });
+}
+
+function refusedByTheDirectory(path, text) {
+  const rules = [
+    [/get_install_guide|tasalio:\/\//, "instructions fetched from the server: claude/ carries its own guide"],
+    [/\b(npx|bunx|uvx|pnpm dlx|yarn dlx|pipx run) (?!--no-install )/, 'a package run the project has not installed'],
+    [/\b(npm|pnpm|yarn|bun) (add|install|i) |composer require|pip install|gem install|bundle add\b|\bgo get\b|cargo add/, 'an install command: name the package instead'],
+  ];
+  return text.split('\n').flatMap((line, i) => rules.filter(([re]) => re.test(line)).map(([, what]) => `${path}:${i + 1}: ${what}`));
+}
+
 function factsTheServerOwns() {
   // The server's guide names packages, versions, variables and scopes; a skill that repeats one drifts.
   const rules = [
@@ -125,7 +173,7 @@ function factsTheServerOwns() {
 }
 
 function skillText() {
-  const generatedFromApp = /connect\/references\/hosts\.md$/;
+  const generatedFromApp = /connect\/references\/hosts\.md$|^claude\/skills\/(setup|instrument-events)\/references\/(install|conventions|logs|replay|agents-md)\.md$/;
   return ['templates', 'skills', '.agents/skills', 'claude/skills']
     .flatMap((d) => listFiles(join(root, d)).map((f) => `${d}/${f}`))
     .filter((f) => f.endsWith('.md') && !generatedFromApp.test(f))

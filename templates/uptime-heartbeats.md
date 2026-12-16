@@ -14,8 +14,15 @@ Change nothing yet.
   same address or job.
 - Find what could be watched: a public health URL (`/health`, `/up`, `/api/health`) and every
   scheduled job (the framework's scheduler, crontab lines, CI schedules, workers that never end).
+<!--full-->
 - `get_install_guide` for the project: its part on scheduled jobs names the scheduler hook for
   this stack and the calls for the rest. `search_docs` answers what it leaves open.
+<!--/full-->
+<!--lean-->
+- The install guide, a file of this plugin: `../setup/references/install.md` from this skill's
+  folder. Read it there, even where a Tasalio tool offers one. "Scheduled jobs" in step 7 names the
+  scheduler hook for this stack and the calls for the rest. `search_docs` answers what it leaves open.
+<!--/lean-->
 
 Show a short table (what, its schedule and timezone, how it would check in) and ask which to
 watch. Say that step 4 makes one test heartbeat and deletes it. Skip the wait only when the person
@@ -39,6 +46,9 @@ Wire each one where it is scheduled, in the repository, the first way that fits:
   guide shows.
 - **A job with no SDK** (a crontab line, a shell script): the command-line tool's `heartbeat` around
   the command, as the guide shows, with the line's own schedule as `--schedule "<cron>"`.
+<!--lean-->
+  In a repository with a `package.json`, add the tool to its dependencies for this.
+<!--/lean-->
 - **A job that can hold no key**: `create_monitor` with kind `heartbeat`, `schedule`, `timezone`
   and `graceMinutes`; the job requests the ping URL the answer gives, read from its environment.
   That URL is a secret.

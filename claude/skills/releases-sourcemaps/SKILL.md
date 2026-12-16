@@ -17,8 +17,9 @@ it needs a coding agent in the repository.
 - For an unreadable trace, `explain_sourcemaps` on that issue names what is missing for each file: the
   release, the map, or a path that matches no upload. Fix that and nothing else.
 - `get_setup_status` for the project: its release and source-map checks.
-- `get_install_guide` for the project: its source-map part names the bundler plugin, the key and
-  the variables. Follow it; nothing here replaces it.
+- The install guide, a file of this plugin: `../setup/references/install.md` from this skill's
+  folder. Read it there, even where a Tasalio tool offers one. "Source maps" in step 4 names the
+  bundler plugin, "Environment variables" the key and the release.
 - Find the bundler (Vite, webpack, Rollup, rspack, esbuild, or the framework's own) and where the
   build runs (the host, CI, or both).
 

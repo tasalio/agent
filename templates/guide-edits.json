@@ -1,0 +1,102 @@
+{
+  "guide": [
+    [
+      "If there is more than one, use the one named after this app, or ask. Pass it\nas `project` to every call below. If you have not passed it to `get_install_guide` yet, call that\nagain with it now, before installing anything: the guide then opens with what the project's team\npicked to collect (errors, events, web analytics, session replay, logs, traces), which changes what\nyou set up and what you leave out. Then call `get_setup_status` once, so you know what is already in\nplace, and `get_schema` to read the current tracking plan and notes.",
+      "If there is more than one, use the one named after this app, or ask. Pass it\nas `project` to every call below. Call `get_setup_status` once, before installing anything: it says\nwhat is already in place and, when the project's team picked what to collect (errors, events, web\nanalytics, session replay, logs, traces), what to set up and what to leave out. Then call\n`get_schema` to read the current tracking plan and notes."
+    ],
+    [
+      "| `@tasalio/nextjs` | `npm",
+      "| `@tasalio/nextjs` and `@tasalio/node` | `npm"
+    ],
+    [
+      "| `@tasalio/react-native` | `npx",
+      "| `@tasalio/react-native` and `@react-native-async-storage/async-storage`, through `expo install` in an Expo app | `npx"
+    ],
+    [
+      "| `tasalio` on PyPI | ",
+      "| `tasalio` on PyPI, with the framework's extra where there is one: `tasalio[django]` (`fastapi`, `flask`, `celery`, `otel`) | "
+    ],
+    [
+      "| the `tasalio` crate | ",
+      "| the `tasalio` crate, with the features `axum` and `tracing` for an axum app | "
+    ],
+    [
+      "| `@tasalio/cli` | `npm",
+      "| `@tasalio/cli`, as a development dependency | `npm"
+    ],
+    [
+      "**A language with no package** (Elixir, Java, .NET, anything): write a small client against\nthe wire contract at https://tasalio.com/api.md — `POST /v1/batch` for events, `POST /v1/errors` for\nexceptions, the key in `Authorization: Bearer <key>`, and every cap stated in that page (machine-readable at\nhttps://tasalio.com/limits.json). Keep\nit to one file, batch and retry as the contract says, and prove it with `get_setup_status` like any\nSDK. Read each published package's README on its registry for the full API; don't guess option\nnames.",
+      "**A language with no package** (Elixir, Java, .NET, anything): its Sentry SDK carries errors (below)\nand its OpenTelemetry SDK logs and traces (`logs.md`). Product events need a small client of the\napp's own: say so, and write one only when the person asks, against the HTTP API that `search_docs`\ndocuments (`/v1/batch`, its limits and retries).\n\nAn installed package's README has its full API; don't guess option names."
+    ],
+    [
+      "`npx react-router reveal` makes",
+      "`npx --no-install react-router reveal` makes"
+    ],
+    [
+      "adapters are modules of their own to `go get`:",
+      "adapters are modules of their own:"
+    ],
+    [
+      "itself: `get_install_guide` with\n  `section: \"logs\"` says how for each stack.",
+      "itself: `logs.md`, beside\n  this file, says how for each stack."
+    ],
+    [
+      "`npx @tasalio/cli sourcemaps upload ./dist`",
+      "`npx --no-install tasalio sourcemaps upload ./dist`"
+    ],
+    [
+      "when you ask: section 11.",
+      "when you ask: `replay.md`."
+    ],
+    [
+      "by the conventions at\nthe end of this guide:",
+      "by the rules in\n`conventions.md`:"
+    ],
+    [
+      "Read the resource `tasalio://guide/agents-md` and put it in the repository's `AGENTS.md` (or\n`CLAUDE.md`, or both, whichever the repo already has; create `AGENTS.md` if it has neither). It\nlives",
+      "Show the person the block in `agents-md.md` and ask whether to add it. On a yes, put it in the\nrepository's `AGENTS.md` (or `CLAUDE.md`, or both, whichever the repo already has; create\n`AGENTS.md` if it has neither). It lives"
+    ],
+    [
+      "- **`npx @tasalio/cli heartbeat <handle> -- <command>`** for",
+      "- **`npx --no-install tasalio heartbeat <handle> -- <command>`**, with `@tasalio/cli` in the project's\n  `dependencies` (add it where there is a `package.json`; elsewhere use the ping URL below), for"
+    ],
+    [
+      "read the conventions: `get_install_guide` with `section: \"conventions\"`. Alerts, session replay and server logs and traces have their own sections: `\"alerts\"`, `\"replay\"` and `\"logs\"`.",
+      "read `conventions.md`. Session replay and server logs and traces have their own files: `replay.md` and `logs.md`."
+    ],
+    [
+      "its token: the URL when the job finishes and `/start` when it begins, or\n`npx @tasalio/cli cron run <token> -- <command>`.",
+      "its token: `/start` when the job begins, and its exit code when it ends (`/$?` in a shell, where 0 is\nsuccess), so a failure shows at once. `npx --no-install tasalio cron run <token> -- <command>` does both."
+    ]
+  ],
+  "logs": [
+    [
+      "`pip install \"tasalio[otel]\"`, then",
+      "the `otel` extra (`tasalio[otel]`), then"
+    ],
+    [
+      "https://{host}",
+      "https://in.tasalio.com"
+    ]
+  ],
+  "replay": [
+    [
+      "## 11. Session replay",
+      "## Session replay"
+    ]
+  ],
+  "agents-md": [
+    [
+      "  meaning; a new meaning is a new name. `get_install_guide` with `section: \"conventions\"` has\n  the rest (releases, environments, identifying users, connecting browser and server).",
+      "  meaning; a new meaning is a new name."
+    ],
+    [
+      "- **Setting it up, or checking it still works?** `get_install_guide`, then `get_setup_status`.",
+      "- **Checking it still works?** `get_setup_status`."
+    ],
+    [
+      "- **No MCP in your tool?** The same tools run from a terminal: `npx @tasalio/cli login`,\n  then `npx @tasalio/cli tools` and `npx @tasalio/cli call <tool> key=value`.\n",
+      ""
+    ]
+  ]
+}

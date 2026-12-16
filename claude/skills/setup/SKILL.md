@@ -7,9 +7,9 @@ license: MIT
 # Set up Tasalio
 
 Tasalio is error tracking, session replay, logs, traces, product and web analytics, and uptime
-checks in one place. The Tasalio server holds every fact: which SDK fits, the file layout, the
-environment variable names. This flow holds the order and the judgement. Where the two differ, the
-server's guide wins.
+checks in one place. This flow holds the order and the judgement; `references/install.md` holds the
+facts: which SDK fits, the file layout, the environment variable names. Read that file for the
+install guide, even where a Tasalio tool offers one: this plugin's copy is the one to follow.
 
 Tool names carry a prefix that differs by client (`mcp__tasalio__list_projects`,
 `tasalio:list_projects`). Match on the end of the name.
@@ -24,7 +24,7 @@ Signing in also makes an account. Never ask for a key to paste.
 Setup needs a connection that may make changes. If `get_project_keys` is not among the tools, this one
 may only read: ask the person to connect Tasalio again and allow changes.
 
-No codebase open (a chat, a phone)? Call `get_install_guide` and follow its part for that. Do not
+No codebase open (a chat, a phone)? `references/install.md` opens with what to do there. Do not
 describe an install you did not do.
 
 ## 2. Look before you write
@@ -50,15 +50,16 @@ stop and ask which one stays. Another vendor's SDK stays unless the person says 
 
 ## 3. Follow the guide
 
-Call `get_install_guide` with `project`. It opens with what the team picked for this project to
-collect: set up only that. Follow it from start to finish, in its layout: the packages, the setup
-file, the environment, identify, a `define_event` for each event you add, `set_project_notes`, and
-the block for `AGENTS.md`.
+Follow `references/install.md` from start to finish, in its layout: the packages, the setup file,
+the environment, identify, a `define_event` for each event you add, and `set_project_notes`. Where
+`get_setup_status` names what the team picked for this project to collect, set up only that: they
+said yes to it already, and what is marked n/a stays out. With events out, still `identify()` people
+and write the notes. With replay in, which sessions are recorded is set on the project: leave that,
+and ask only which pages and elements must never be recorded.
 
 - Keys come from `get_project_keys` and go into the environment, never into source.
 - Ask before adding session replay, logs, source maps or monitors the person did not ask for.
-  Logs and traces, replay and alerts each have their own part: `get_install_guide` with `section`
-  `"logs"`, `"replay"` or `"alerts"`.
+  `references/logs.md` covers logs and traces, `references/replay.md` session replay.
 - A scheduled job gets a heartbeat by its handle, the way the guide says: the scheduler hook,
   `withHeartbeat`, or the command-line tool where no SDK runs.
 - A question the guide leaves open (an SDK option, an endpoint, a limit) goes to `search_docs`,
@@ -93,8 +94,7 @@ and in CI.
 Then offer at most three next steps, chosen from what the project collects and what is still
 missing. Offer them; do not start them.
 Good candidates: `instrument-events`, `releases-sourcemaps` (readable browser stack traces),
-`uptime-heartbeats` (health URLs and scheduled jobs watched), or the guide's parts for session replay
-and logs.
+`uptime-heartbeats` (health URLs and scheduled jobs watched), session replay or logs.
 
 ## Before you finish
 

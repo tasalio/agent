@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "tasalio",
   "displayName": "Tasalio",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Ask what broke and get the fix: Claude reads your errors, session replays, logs, traces and analytics in Tasalio, finds the suspect commit and opens a tested pull request. It also sets Tasalio up in your app and proves a real error arrives. If you allow changes, it can also publish to your status page, send invites, delete alerts and boards, and manage members, keys and spend caps.",
   "author": {
     "name": "Tasalio",

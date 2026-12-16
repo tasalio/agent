@@ -1,7 +1,7 @@
 # Finding the stack
 
-Detection and verification only. The install guide (`get_install_guide`) says what to install and
-where; never take code from here or from memory.
+Detection and verification only. The install guide says what to install and where; never take code
+from here or from memory.
 
 Check in this order and stop at the first match per side. A repo can need several sides (a browser
 front end, a mobile app and a server), and a monorepo needs one pass per app: read the workspace file
