@@ -54,8 +54,9 @@ Codex, Cursor, Copilot, Antigravity and Gemini CLI two things:
 |---|---|
 | `setup` (`/tasalio:setup`) | Detects your stack, installs the SDK the Tasalio install guide names, proves a real error and event arrived, and lists where each environment variable goes |
 | `connect` | Works out which agent it is running in and gives that agent's sign-in steps |
-| `debug-error` | From an issue to a fix: stack trace, replay, trace and logs, the suspect commit, a tested pull request carrying the issue URL, then a fix check |
-| `verify-fix` | Whether a shipped fix held |
+| `what-broke` | New, returning and rising errors and monitors that are down, worst first, with who is affected and the likely cause |
+| `debug-error` | From an issue to a fix: stack trace, replay, trace and logs, the suspect commit, and a tested pull request carrying the issue URL |
+| `verify-fix` | Whether a shipped fix held: resolves the issue in its release and starts the fix check |
 | `instrument-events` | A short tracking plan, each event defined in Tasalio as it is added, checked on arrival |
 | `releases-sourcemaps` | Readable browser stack traces: the release and source-map uploads |
 | `logs-traces` | Server logs and traces, keeping any OpenTelemetry setup |

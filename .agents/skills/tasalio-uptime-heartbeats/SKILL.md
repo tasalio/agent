@@ -9,6 +9,9 @@ license: MIT
 An uptime check asks a public address whether the app answers. A heartbeat waits for a scheduled
 job to report in, and is down when a run fails, is late or never finishes.
 
+No codebase open (a chat, a phone)? Uptime checks need none: do steps 1 and 2. Wiring a job needs a
+coding agent in its repository.
+
 ## 1. Look and ask
 
 Change nothing yet.
@@ -40,9 +43,8 @@ Wire each one where it is scheduled, in the repository, the first way that fits:
   give one to each named job and leave the others as they are.
 - **The SDK's wrapper or check-in call** around any other job, with the schedule passed as the
   guide shows.
-- **A job with no SDK** (a crontab line, a shell script): the Tasalio CLI around the command,
-  `npx @tasalio/cli heartbeat <handle> --schedule "<cron>" -- <command>`; cron's short `PATH`
-  finds `npx` where it would not find a global `tasalio`.
+- **A job with no SDK** (a crontab line, a shell script): the command-line tool's `heartbeat` around
+  the command, as the guide shows, with the line's own schedule as `--schedule "<cron>"`.
 - **A job that can hold no key**: `create_monitor` with kind `heartbeat`, `schedule`, `timezone`
   and `graceMinutes`; the job requests the ping URL the answer gives, read from its environment.
   That URL is a secret.
@@ -88,8 +90,8 @@ asks and with text they approved. `update_monitor` with `paused` silences one mo
 
 Read your own diff once (`git diff`, and `git status` for new files), then check:
 
-- No key value sits in source, a committed file, a client bundle or this conversation. Secrets live
-  only in the build or host environment. You checked one was set without printing it.
+- No secret key sits in source, a committed file or a client bundle, and you repeated none in a reply.
+  Secrets live only in the build or host environment. You checked one was set without printing it.
 - Each side has one Tasalio init, and any init that was there before is unchanged.
 - Each `track()` call you added or renamed has its `define_event` in the same change.
 - No `catch` you added or touched swallows an error without capturing or rethrowing it.

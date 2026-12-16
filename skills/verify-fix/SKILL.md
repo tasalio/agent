@@ -1,6 +1,6 @@
 ---
 name: verify-fix
-description: "Check whether a shipped fix for a Tasalio issue held: whether the release with the fix is out, whether the error came back, and what the fix check says. Use after a deploy, or when asked \"did the fix work\" or \"is this still happening\"."
+description: "Check whether a shipped fix for a Tasalio issue held: whether the release with the fix is out and whether the error came back. Resolves the issue in that release and starts the fix check. Use after a deploy, or when asked \"did the fix work\" or \"is this still happening\"."
 license: MIT
 metadata:
   internal: "true"
@@ -8,7 +8,12 @@ metadata:
 
 # Did the fix work
 
-Read-only on Tasalio, except starting the fix check in step 4, unless the person asks for more.
+It changes one issue in Tasalio: step 5 resolves it in the release that has the fix and starts the
+fix check. Nothing else, unless the person asks.
+
+No Tasalio tool answers, or one asks for sign-in? If the only one is `authenticate`, call it and give
+the person the link; otherwise `/mcp` in Claude Code, or Connect on the plugin's page in a chat.
+Signing in also makes an account. Never ask for a key to paste.
 
 1. `get_issue` with the id or the Tasalio URL: status, last seen, the release it was resolved in,
    and any linked pull request.
@@ -16,27 +21,15 @@ Read-only on Tasalio, except starting the fix check in step 4, unless the person
    since. A release contains the fix when `git merge-base --is-ancestor <fix commit> <release>`
    succeeds; if a release is not a commit here, compare dates.
 3. Not shipped yet: say so, and stop.
-4. Shipped: `get_alert` with the issue id reads the fix check. If none was started, start one with
-   `check_fix` (pass the release that carries the fix when you know it).
-5. `list_issue_occurrences`: any occurrence on the fix release or later, and on which environment.
+4. Shipped: `list_issue_occurrences`. Any on the fix release or later means it came back: change
+   nothing and report it, with the release and the environment.
+5. None so far: `get_alert` with the issue id reads its latest fix check. One for this release, or
+   still running: report what it says. Otherwise `update_issue` with status `resolved` and
+   `resolvedInRelease` set to the release that has the fix, then `check_fix` with that release and the
+   environment, usually `production`. The check watches that release and later ones; the issue itself
+   reopens when the error comes back in a newer release. When this connection may only read, say so:
+   connecting Tasalio again with changes allowed lets you do it.
 
 Report one of: it came back (with the release and how often), no recurrence in N sessions, or not
 enough evidence yet (and when there will be). Never say "fixed". If it came back, offer to
 investigate again with the `debug-error` skill.
-
-## Before you finish
-
-Read your own diff once (`git diff`, and `git status` for new files), then check:
-
-- No key value sits in source, a committed file, a client bundle or this conversation. Secrets live
-  only in the build or host environment. You checked one was set without printing it.
-- Each side has one Tasalio init, and any init that was there before is unchanged.
-- Each `track()` call you added or renamed has its `define_event` in the same change.
-- No `catch` you added or touched swallows an error without capturing or rethrowing it.
-- A server route, job or worker you added keeps the request's trace and log context, as the guide
-  describes.
-- Test routes, thrown test errors and markers you added are gone, or you said why one stays.
-- You changed nothing in Tasalio (issue status, settings, alerts, monitors) beyond what this flow
-  says to and the person asked for.
-
-Say in one line what you checked. If you changed no code, say that instead.

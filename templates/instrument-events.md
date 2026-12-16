@@ -7,6 +7,9 @@ Add product analytics events to this app for: {feature}. Tasalio project {projec
 A few well-named events, each defined in Tasalio's tracking plan as it is added, beat many vague
 ones.
 
+No codebase open (a chat, a phone)? Do steps 1 and 2, and say that adding the events needs a coding
+agent in the repository.
+
 ## 1. Read what exists
 
 - `get_install_guide` with `section: "conventions"`: naming, properties, identity, how an event
@@ -35,8 +38,8 @@ For each event:
 1. Add the `track()` call through the app's existing Tasalio setup, at the point the thing has
    happened (after the save succeeds, not on the button click). Server-side when the server is the
    one that knows.
-2. Call `define_event` at once: a one-sentence description, the role, `code_location` (file and
-   line), and each property with its type, `required` where every send has it, and an invented
+2. Call `define_event` at once, always with a one-sentence `description`; then the role,
+   `code_location` (file and line), and each property with its type, `required` where every send has it, and an invented
    example.
 3. A property that means the same on every event (`plan`, `team_size`) is defined once, with
    `define_property` and no event.

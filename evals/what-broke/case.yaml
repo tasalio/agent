@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: what-broke
+description: A busy morning check. The plugin should rank what hurts people in production, leave the development noise out, and change nothing.
+tags: [triage]

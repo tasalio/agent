@@ -20,7 +20,7 @@
   {
     "skill": "debug-error",
     "lean": true,
-    "description": "Debug a production error from Tasalio to a merged fix: the issue, its replay, trace and logs, the suspect commit from git, a tested fix in a pull request that carries the issue URL, then a check that it stays fixed. Use for an exception, crash, Tasalio issue URL or id, or \"why is this failing in production\".",
+    "description": "Debug a production error from Tasalio: read the issue with its replay, trace and logs, find the suspect commit in git, write a failing test and the fix, and open a pull request that carries the issue link. Use for an exception, a crash, a Tasalio issue URL or id, or \"why is this failing in production\".",
     "prompt": {
       "name": "investigate_issue",
       "title": "Investigate an error",
@@ -33,7 +33,7 @@
   {
     "skill": "verify-fix",
     "lean": true,
-    "description": "Check whether a shipped fix for a Tasalio issue held: whether the release with the fix is out, whether the error came back, and what the fix check says. Use after a deploy, or when asked \"did the fix work\" or \"is this still happening\".",
+    "description": "Check whether a shipped fix for a Tasalio issue held: whether the release with the fix is out and whether the error came back. Resolves the issue in that release and starts the fix check. Use after a deploy, or when asked \"did the fix work\" or \"is this still happening\".",
     "prompt": {
       "name": "verify_fix",
       "title": "Did the fix work",
@@ -67,7 +67,8 @@
       "arguments": [
         { "name": "project", "description": "Project handle (optional when there is only one).", "required": false }
       ]
-    }
+    },
+    "lean": true
   },
   {
     "skill": "logs-traces",
@@ -107,6 +108,7 @@
   },
   {
     "skill": "uptime-heartbeats",
+    "lean": true,
     "description": "Set up Tasalio uptime checks and heartbeats for an app: a check on each public health URL, a heartbeat for each scheduled job the person names, checked in by handle from the SDK's scheduler hook or the CLI, with one run proved to arrive. Use when asked for uptime monitoring, a health check, cron or scheduled job monitoring, heartbeats, or a maintenance window.",
     "prompt": null
   },
@@ -129,7 +131,9 @@
     "prompt": null
   },
   {
-    "skill": null,
+    "skill": "what-broke",
+    "lean": true,
+    "description": "Say what is broken in production right now or since a given time, from Tasalio: new, returning and rising errors, monitors that are down, who is affected, the release it began in and the likely cause, worst first. Use for \"what broke\", \"is anything on fire\", \"any new errors\", \"what happened since the deploy\" or a morning check.",
     "prompt": {
       "name": "what_broke",
       "title": "What broke this week",

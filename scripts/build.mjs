@@ -14,13 +14,12 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { values: opts } = parseArgs({ options: { check: { type: 'boolean' }, clients: { type: 'string' }, mcp: { type: 'string' }, server: { type: 'string' } } });
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const flows = JSON.parse(read('templates/flows.json'));
-const finish = read('templates/_finish.md').trimEnd();
+const partials = ['finish', 'pace', 'signin'].map((name) => [`<!--${name}-->`, read(`templates/_${name}.md`).trimEnd()]);
 const skillNames = flows.filter((f) => f.skill).map((f) => f.skill);
 
 const render = (template, side, size = 'full') => {
   const drop = [side === 'skill' ? 'prompt' : 'skill', size === 'full' ? 'lean' : 'full'];
-  return template
-    .replace('<!--finish-->', finish)
+  return partials.reduce((text, [tag, partial]) => text.replace(tag, partial), template)
     .replace(new RegExp(`<!--(${drop.join('|')})-->\\n?[\\s\\S]*?<!--/\\1-->\\n?`, 'g'), '')
     .replace(new RegExp(`<!--/?(${side}|${size})-->\\n?`, 'g'), '')
     .replace(/\n{3,}/g, '\n\n')

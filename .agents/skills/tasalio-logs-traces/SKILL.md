@@ -48,8 +48,8 @@ End with what sends what, the sampling, what is dropped, and where each variable
 
 Read your own diff once (`git diff`, and `git status` for new files), then check:
 
-- No key value sits in source, a committed file, a client bundle or this conversation. Secrets live
-  only in the build or host environment. You checked one was set without printing it.
+- No secret key sits in source, a committed file or a client bundle, and you repeated none in a reply.
+  Secrets live only in the build or host environment. You checked one was set without printing it.
 - Each side has one Tasalio init, and any init that was there before is unchanged.
 - Each `track()` call you added or renamed has its `define_event` in the same change.
 - No `catch` you added or touched swallows an error without capturing or rethrowing it.

@@ -22,6 +22,9 @@ Call `list_projects`.
 If no Tasalio tool answers, or one asks for sign-in, follow the `connect` skill and come back.
 Never ask for a key to paste.
 
+Setup needs a connection that may make changes. If `get_project_keys` is not among the tools, this one
+may only read: ask the person to connect Tasalio again and allow changes.
+
 No codebase open (a chat, a phone)? Call `get_install_guide` and follow its part for that. Do not
 describe an install you did not do.
 
@@ -34,8 +37,10 @@ Change nothing yet. In one pass:
   `references/frameworks.md` has the order to check in: the most specific framework wins.
 - Look for what is there already: search the dependency manifests and the source for `tasalio`,
   and for another error or analytics SDK.
-- If `list_projects` shows no project for this app, say so and propose `create_project`: one per
-  app, never one per environment.
+- Pick the project. One that receives no data yet, such as the first one a new account gets, is the
+  one to use. When every project belongs to another app, propose `create_project`: one per app, never
+  one per environment. A connection limited to chosen projects cannot reach a new one until the
+  person connects again with it included.
 
 Then tell the person in two or three lines what you found and what you will install where, and
 wait for a yes. Skip the wait only when they already named the stack and the project.
@@ -56,7 +61,7 @@ the block for `AGENTS.md`.
   Logs and traces, replay and alerts each have their own part: `get_install_guide` with `section`
   `"logs"`, `"replay"` or `"alerts"`.
 - A scheduled job gets a heartbeat by its handle, the way the guide says: the scheduler hook,
-  `withHeartbeat`, or `npx @tasalio/cli heartbeat <handle> -- <command>` where no SDK runs.
+  `withHeartbeat`, or the command-line tool where no SDK runs.
 - A question the guide leaves open (an SDK option, an endpoint, a limit) goes to `search_docs`,
   never to a guess.
 - If an install command fails (a package not found, a version conflict), stop and say so with the
@@ -96,8 +101,8 @@ Good candidates: `fix-new-errors` (new errors fixed as pull requests on a schedu
 
 Read your own diff once (`git diff`, and `git status` for new files), then check:
 
-- No key value sits in source, a committed file, a client bundle or this conversation. Secrets live
-  only in the build or host environment. You checked one was set without printing it.
+- No secret key sits in source, a committed file or a client bundle, and you repeated none in a reply.
+  Secrets live only in the build or host environment. You checked one was set without printing it.
 - Each side has one Tasalio init, and any init that was there before is unchanged.
 - Each `track()` call you added or renamed has its `define_event` in the same change.
 - No `catch` you added or touched swallows an error without capturing or rethrowing it.

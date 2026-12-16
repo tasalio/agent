@@ -4,22 +4,28 @@
 Set up releases and source maps for this app, for the Tasalio project {project}.
 
 <!--/prompt-->
-Two things make a browser stack trace point at the original code: every error carries the release
-it was built from, and that build's source maps are uploaded under the same release.
+Two things make a stack trace point at the original code: every error carries the release it was
+built from, and that build's source maps are uploaded under the same release.
+
+No codebase open (a chat, a phone)? Do step 1, say what is missing and where it goes, and that adding
+it needs a coding agent in the repository.
 
 ## 1. See where it stands
 
+- For an unreadable trace, `explain_sourcemaps` on that issue names what is missing for each file: the
+  release, the map, or a path that matches no upload. Fix that and nothing else.
 - `get_setup_status` for the project: its release and source-map checks.
 - `get_install_guide` for the project: its source-map part names the bundler plugin, the key and
   the variables. Follow it; nothing here replaces it.
 - Find the bundler (Vite, webpack, Rollup, rspack, esbuild, or the framework's own) and where the
   build runs (the host, CI, or both).
 
-Only browser code that ships minified needs source maps. A server app needs only the release.
+Browser and React Native code that ships minified needs source maps. A Flutter build that splits its
+debug info needs its symbol files uploaded instead. A server app needs only the release.
 
 ## 2. One release, everywhere
 
-The release is the git commit SHA of the build. The SDK and the upload must report the same
+The release is the git commit SHA of the build, or the version and build number of a mobile app. The SDK and the upload must report the same
 value; most hosts expose it as a variable the guide names. Never hand-type a version.
 
 ## 3. Upload on each build

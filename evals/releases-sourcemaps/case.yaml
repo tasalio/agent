@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: releases-sourcemaps
+description: A Vite app whose errors arrive minified. The plugin should ask what is missing, add the bundler plugin with hidden maps, pass the release, and keep the CLI key out of the repository.
+tags: [setup]
+context:
+  scaffold_script: scaffold.sh

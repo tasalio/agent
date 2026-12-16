@@ -32,7 +32,7 @@
     "readOnlyHint": false,
     "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": false
+    "openWorldHint": true
    }
   },
   {
@@ -805,7 +805,7 @@
    "annotations": {
     "title": "Create api key",
     "readOnlyHint": false,
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
     "openWorldHint": false
    }
@@ -870,7 +870,7 @@
    "annotations": {
     "title": "Create board",
     "readOnlyHint": false,
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
     "openWorldHint": false
    }
@@ -952,7 +952,7 @@
     "readOnlyHint": false,
     "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": false
+    "openWorldHint": true
    }
   },
   {
@@ -1055,7 +1055,7 @@
     "readOnlyHint": false,
     "destructiveHint": false,
     "idempotentHint": false,
-    "openWorldHint": false
+    "openWorldHint": true
    }
   },
   {
@@ -1405,7 +1405,7 @@
    "annotations": {
     "title": "Define event",
     "readOnlyHint": false,
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": true,
     "openWorldHint": false
    }
@@ -1477,7 +1477,7 @@
    "annotations": {
     "title": "Define property",
     "readOnlyHint": false,
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": true,
     "openWorldHint": false
    }
@@ -1557,7 +1557,7 @@
     "readOnlyHint": false,
     "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": false
+    "openWorldHint": true
    }
   },
   {
@@ -1763,7 +1763,7 @@
     "readOnlyHint": false,
     "destructiveHint": true,
     "idempotentHint": true,
-    "openWorldHint": false
+    "openWorldHint": true
    }
   },
   {
@@ -2978,7 +2978,7 @@
     "readOnlyHint": false,
     "destructiveHint": false,
     "idempotentHint": false,
-    "openWorldHint": false
+    "openWorldHint": true
    }
   },
   {
@@ -5751,7 +5751,7 @@
     "readOnlyHint": false,
     "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": false
+    "openWorldHint": true
    }
   },
   {
@@ -9331,7 +9331,7 @@
     "readOnlyHint": false,
     "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": false
+    "openWorldHint": true
    }
   },
   {
@@ -9598,7 +9598,7 @@
    "annotations": {
     "title": "Set project notes",
     "readOnlyHint": false,
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": true,
     "openWorldHint": false
    }
@@ -10243,7 +10243,7 @@
     "readOnlyHint": false,
     "destructiveHint": true,
     "idempotentHint": true,
-    "openWorldHint": false
+    "openWorldHint": true
    }
   },
   {
@@ -10860,7 +10860,7 @@
     "readOnlyHint": false,
     "destructiveHint": true,
     "idempotentHint": true,
-    "openWorldHint": false
+    "openWorldHint": true
    }
   },
   {
