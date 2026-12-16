@@ -17,7 +17,7 @@ const metaUrl = new URL('/.well-known/oauth-authorization-server', server.url);
 const res = await fetch(metaUrl);
 if (!res.ok) throw new Error(`${metaUrl} answered ${res.status}`);
 const meta = await res.json();
-const missing = ['authorization_endpoint', 'token_endpoint', 'registration_endpoint', 'scopes_supported'].filter((k) => !meta[k]);
+const missing = ['authorization_endpoint', 'token_endpoint', 'client_id_metadata_document_supported', 'scopes_supported'].filter((k) => !meta[k]);
 if (missing.length) throw new Error(`${metaUrl} lacks ${missing.join(', ')}`);
 server.extensions = {
   'com.openai': {
@@ -25,8 +25,7 @@ server.extensions = {
       type: 'oauth',
       authorizationUrl: meta.authorization_endpoint,
       tokenUrl: meta.token_endpoint,
-      registrationUrl: meta.registration_endpoint,
-      client: { mode: 'dcr' },
+      client: { mode: 'cimd' },
       baseScopes: meta.scopes_supported,
     },
   },
