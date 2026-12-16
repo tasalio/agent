@@ -161,13 +161,14 @@ anything.
 Skills and the server's MCP prompts come from one source in `templates/`:
 
 ```sh
-node scripts/build.mjs           # writes skills/*/SKILL.md, .agents/skills/ and prompts.json
+node scripts/build.mjs           # writes skills/*/SKILL.md, .agents/skills/, claude/skills/ and prompts.json
 node scripts/build.mjs --check   # CI: generated files current, no server-owned facts, every tool named exists, manifests agree
 node scripts/build.mjs --clients <clients.ts> --mcp <mcp.ts>   # refresh the connect skill's host list
 node scripts/build.mjs --server <tasalio-rust>   # refresh the eval mocks' tool list and guide from the server's source
 ```
 
-`prompts.json` is the MCP prompt list (name, title, description, arguments, text with `{argument}`
+`claude/` is the smaller plugin listed in Claude's directory: the MCP server and the skills marked
+`lean` in `templates/flows.json`. `prompts.json` is the MCP prompt list (name, title, description, arguments, text with `{argument}`
 placeholders) for the server to serve as is. Files under `skills/*/references/` are written by hand,
 except `skills/connect/references/hosts.md`. Per-client limits and quirks are in
 [HARNESSES.md](HARNESSES.md); evals are in [evals/](evals/README.md).

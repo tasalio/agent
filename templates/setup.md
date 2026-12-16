@@ -16,7 +16,13 @@ Tool names carry a prefix that differs by client (`mcp__tasalio__list_projects`,
 
 Call `list_projects`.
 <!--skill-->
+<!--full-->
 If no Tasalio tool answers, or one asks for sign-in, follow the `connect` skill and come back.
+<!--/full-->
+<!--lean-->
+If no Tasalio tool answers, or one asks for sign-in, ask the person to sign in and wait: `/mcp` in
+Claude Code, https://claude.ai/directory/tasalio in a chat.
+<!--/lean-->
 <!--/skill-->
 <!--prompt-->
 If it fails for want of sign-in, tell the person how to sign in to Tasalio in this client and wait.
@@ -99,10 +105,16 @@ and in CI.
 
 Then offer at most three next steps, chosen from what the project collects and what is still
 missing. Offer them; do not start them.
+<!--full-->
 <!--skill-->
 Good candidates: `fix-new-errors` (new errors fixed as pull requests on a schedule),
 `releases-sourcemaps` (readable browser stack traces), `session-replay`, `logs-traces`,
 `web-analytics`, `instrument-events`, `uptime-heartbeats` (health URLs and scheduled jobs watched).
 <!--/skill-->
+<!--/full-->
+<!--lean-->
+Good candidates: `instrument-events`, or the guide's parts for session replay, logs, source maps
+and uptime checks.
+<!--/lean-->
 
 <!--finish-->

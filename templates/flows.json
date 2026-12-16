@@ -1,6 +1,7 @@
 [
   {
     "skill": "setup",
+    "lean": true,
     "description": "Set up Tasalio in this codebase: error tracking, session replay, logs, traces, product and web analytics, and uptime checks. Detects the stack, installs the right SDK through the Tasalio install guide, proves an error and an event arrive, and says where each environment variable goes. Use when asked to install, set up, add, audit or extend Tasalio, or to add error tracking, analytics, replay, logs or tracing to an app.",
     "prompt": {
       "name": "install_tasalio",
@@ -18,6 +19,7 @@
   },
   {
     "skill": "debug-error",
+    "lean": true,
     "description": "Debug a production error from Tasalio to a merged fix: the issue, its replay, trace and logs, the suspect commit from git, a tested fix in a pull request that carries the issue URL, then a check that it stays fixed. Use for an exception, crash, Tasalio issue URL or id, or \"why is this failing in production\".",
     "prompt": {
       "name": "investigate_issue",
@@ -30,6 +32,7 @@
   },
   {
     "skill": "verify-fix",
+    "lean": true,
     "description": "Check whether a shipped fix for a Tasalio issue held: whether the release with the fix is out, whether the error came back, and what the fix check says. Use after a deploy, or when asked \"did the fix work\" or \"is this still happening\".",
     "prompt": {
       "name": "verify_fix",
@@ -42,6 +45,7 @@
   },
   {
     "skill": "instrument-events",
+    "lean": true,
     "description": "Add product analytics events to an app with Tasalio: a short tracking plan with names like signed_up, each track() call defined in Tasalio's tracking plan in the same step, and a check that the events arrive with their properties. Use when asked to track something, add an event, or measure a feature, funnel or activation.",
     "prompt": {
       "name": "instrument_events",
@@ -108,6 +112,7 @@
   },
   {
     "skill": "weekly-review",
+    "lean": true,
     "description": "Write a weekly review of a product from Tasalio: traffic, key events, the team's boards and the errors worth fixing, each claim linked. Use for a weekly review, \"what changed this week\" or a summary for the team.",
     "prompt": {
       "name": "weekly_review",

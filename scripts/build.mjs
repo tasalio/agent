@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes skills/*/SKILL.md, .agents/skills/tasalio-*/ and prompts.json from templates/.
+// Writes skills/*/SKILL.md, .agents/skills/tasalio-*/, prompts.json and claude/ (the plugin in Claude's directory) from templates/.
 //   node scripts/build.mjs                                   write
 //   node scripts/build.mjs --check                           fail if anything is stale or the repo holds a fact the server owns
 //   node scripts/build.mjs --clients <clients.ts> --mcp <mcp.ts>   also regenerate the connect skill's host list from the app's source
@@ -17,12 +17,12 @@ const flows = JSON.parse(read('templates/flows.json'));
 const finish = read('templates/_finish.md').trimEnd();
 const skillNames = flows.filter((f) => f.skill).map((f) => f.skill);
 
-const render = (template, side) => {
-  const other = side === 'skill' ? 'prompt' : 'skill';
+const render = (template, side, size = 'full') => {
+  const drop = [side === 'skill' ? 'prompt' : 'skill', size === 'full' ? 'lean' : 'full'];
   return template
     .replace('<!--finish-->', finish)
-    .replace(new RegExp(`<!--${other}-->\\n?[\\s\\S]*?<!--/${other}-->\\n?`, 'g'), '')
-    .replace(new RegExp(`<!--/?${side}-->\\n?`, 'g'), '')
+    .replace(new RegExp(`<!--(${drop.join('|')})-->\\n?[\\s\\S]*?<!--/\\1-->\\n?`, 'g'), '')
+    .replace(new RegExp(`<!--/?(${side}|${size})-->\\n?`, 'g'), '')
     .replace(/\n{3,}/g, '\n\n')
     .trimEnd() + '\n';
 };
@@ -49,12 +49,15 @@ for (const flow of flows) {
     out.set(`${dir}/SKILL.md`, frontmatter(`tasalio-${flow.skill}`, flow.description, false) + '\n' + standalone(body));
     for (const f of listFiles(join(root, 'skills', flow.skill, 'references'))) {
       out.set(`${dir}/references/${f}`, standalone(read(`skills/${flow.skill}/references/${f}`)));
+      if (flow.lean) out.set(`claude/skills/${flow.skill}/references/${f}`, read(`skills/${flow.skill}/references/${f}`));
     }
+    if (flow.lean) out.set(`claude/skills/${flow.skill}/SKILL.md`, frontmatter(flow.skill, flow.description, false) + '\n' + render(template, 'skill', 'lean'));
   }
   if (flow.prompt) prompts.push({ ...flow.prompt, text: render(template, 'prompt').replace(/^# .*\n\n/, '') });
 }
 const promptsJson = JSON.stringify(prompts, null, 2) + '\n';
 out.set('prompts.json', promptsJson);
+for (const f of ['.mcp.json', 'LICENSE']) out.set(`claude/${f}`, read(f));
 
 if (opts.clients) {
   const hosts = await hostsFromApp(opts.clients, opts.mcp);
@@ -82,12 +85,15 @@ if (opts.check) {
   for (const f of listFiles(join(root, '.agents/skills'))) {
     if (!out.has(`.agents/skills/${f}`)) problems.push(`.agents/skills/${f} is not generated: delete it`);
   }
+  for (const f of listFiles(join(root, 'claude/skills'))) {
+    if (!out.has(`claude/skills/${f}`)) problems.push(`claude/skills/${f} is not generated: delete it`);
+  }
   for (const d of readdirSync(join(root, 'skills'))) {
     if (!skillNames.includes(d)) problems.push(`skills/${d} has no flow in templates/flows.json: delete it`);
   }
   problems.push(...factsTheServerOwns(), ...unknownTools(), ...manifestDrift());
 } else {
-  rmSync(join(root, '.agents/skills'), { recursive: true, force: true });
+  for (const d of ['.agents/skills', 'claude/skills']) rmSync(join(root, d), { recursive: true, force: true });
   for (const [path, text] of out) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -121,7 +127,7 @@ function factsTheServerOwns() {
 
 function skillText() {
   const generatedFromApp = /connect\/references\/hosts\.md$/;
-  return ['templates', 'skills', '.agents/skills']
+  return ['templates', 'skills', '.agents/skills', 'claude/skills']
     .flatMap((d) => listFiles(join(root, d)).map((f) => `${d}/${f}`))
     .filter((f) => f.endsWith('.md') && !generatedFromApp.test(f))
     .concat('prompts.json');
@@ -150,6 +156,7 @@ function manifestDrift() {
   const claude = json('.claude-plugin/plugin.json');
   const versions = {
     '.claude-plugin/plugin.json': claude.version,
+    'claude/.claude-plugin/plugin.json': json('claude/.claude-plugin/plugin.json').version,
     'plugin.json': json('plugin.json').version,
     '.cursor-plugin/plugin.json': json('.cursor-plugin/plugin.json').version,
     '.antigravity-plugin/plugin.json': json('.antigravity-plugin/plugin.json').version,

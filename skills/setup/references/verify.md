@@ -27,7 +27,7 @@ say when they have.
 2. When it shows up: `get_issue`. Quote back in two or three lines: the title, the in-app file and
    line it threw in, the release and the environment, and the steps before it if any.
 3. Browser code that ships minified: if the frames are not the original files, say so and offer
-   the `releases-sourcemaps` flow.
+   to set up source map uploads.
 4. Then `get_setup_status`. Work down it until events, identified users and errors are ok and the
    tracking plan check has no missing required property.
 5. Nothing after 2 minutes: `get_setup_status` names the gap (no data, wrong key, wrong host, a

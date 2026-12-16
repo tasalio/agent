@@ -32,10 +32,11 @@ jobs:
           npm install -g @anthropic-ai/claude-code
           claude plugin validate --strict .
           claude plugin validate --strict --profile directory .claude-plugin/plugin.json
+          claude plugin validate --strict --profile directory claude
       - name: Agent Skills spec
         run: |
           pip install --quiet "git+https://github.com/agentskills/agentskills.git#subdirectory=skills-ref"
-          for d in skills/* .agents/skills/*; do skills-ref validate "$d"; done
+          for d in skills/* .agents/skills/* claude/skills/*; do skills-ref validate "$d"; done
       - name: Every JSON manifest parses
         run: for f in plugin.json mcp.json .mcp.json mcp_config.json server.json gemini-extension.json context7.json prompts.json .claude-plugin/*.json .cursor-plugin/*.json .antigravity-plugin/*.json .agents/plugins/*.json; do node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" || exit 1; done
 
