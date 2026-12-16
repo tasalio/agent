@@ -37,5 +37,14 @@ incidents, manage members and API keys, and change settings and spend caps. None
 Session replay records visitors to your own site only after you add it there. You are responsible
 for telling them, and for any consent the law requires.
 
+## Where data goes
+
+- **Tasalio** (`mcp.tasalio.com`): what Claude asks and changes through the tools, kept in your
+  workspace with a log of each call.
+- **Your Git host**, only when you ask for a fix: `debug-error` pushes a branch and opens a pull
+  request with the diagnosis and the Tasalio issue link, through the tools you are signed in to.
+- **Your app**, once `setup` adds the Tasalio SDK, sends its own errors and events to Tasalio. The
+  packages come from your language's package registry.
+
 [Documentation](https://tasalio.com/docs/mcp) · [Privacy](https://tasalio.com/legal/privacy) ·
 [Terms](https://tasalio.com/legal/terms) · john@tasalio.com
