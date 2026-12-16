@@ -127,11 +127,35 @@ You don't need an account first: signing in makes one.
 ## What the agent can do
 
 What its person can do in Tasalio, within their role: a viewer's agent reads; a member's also
-triages issues and builds boards, alerts and monitors; an admin's also manages keys and members.
+triages issues, builds boards, alerts and monitors, and manages project settings and API keys; an
+admin's also manages members. Signing in, you choose whether the agent may only read or also make
+changes. If you allow changes, the server's tools can:
+
+- **Send:** workspace invites, alert emails and tests (email, Slack, Discord, webhooks), emails to
+  your status page's subscribers, and feedback to Tasalio.
+- **Publish:** incidents, updates and maintenance on your public status page, and issues and
+  comments in GitHub or Linear if you connected them.
+- **Delete:** alerts, boards, panels, monitors, incidents, error rules and source maps. Only boards
+  and panels can be restored, for 30 days.
+- **Change access:** invite people as members or viewers, remove people, create and revoke API
+  keys, and end a board's share links.
+- **Change settings:** what a project collects and records, and archiving it.
+- **Change spend caps**, for an owner or billing member. Raising a cap lets the bill grow. No tool
+  makes a payment.
+
 Some things always stay with a person in the app: erasing a person's data, deleting recordings,
-share links, roles, integrations and alert destinations, billing and sign-in settings, and moving or
-deleting a project. Every call is listed on the project's AI agents page, and an admin can switch
-agents off. Agent calls are never billed; they are limited per minute.
+making share links, changing roles, integrations and alert destinations, payment and sign-in
+settings, and moving or deleting a project. Every call is listed on the project's AI agents page,
+and an admin can switch agents off. Agent calls are never billed; they are limited per minute.
+
+## Session replay and your visitors
+
+Session replay records what visitors do on your own site, and only after you add it there.
+Passwords are always masked in the visitor's browser, and other typed text is by default. Tasalio
+does not tell visitors they are recorded. You are responsible for telling them, and for any consent
+the law requires. The SDK can wait for a yes in your cookie banner, and it does not record visitors
+who opt out. The `session-replay` skill asks what to record and what to hide before it adds
+anything.
 
 ## Development
 
