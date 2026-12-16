@@ -989,12 +989,9 @@
       "enum": [
        "GET",
        "HEAD",
-       "POST",
-       "PUT",
-       "PATCH",
-       "DELETE",
        "OPTIONS"
-      ]
+      ],
+      "description": "http: the method the check sends; default GET. Only a person can set one that may change something, in Tasalio."
      },
      "expectStatus": {
       "type": "string",
@@ -10181,12 +10178,9 @@
       "enum": [
        "GET",
        "HEAD",
-       "POST",
-       "PUT",
-       "PATCH",
-       "DELETE",
        "OPTIONS"
-      ]
+      ],
+      "description": "http: the method the check sends; default GET. Only a person can set one that may change something, in Tasalio."
      },
      "expectStatus": {
       "type": "string",
