@@ -40,8 +40,8 @@ Web and desktop. A chat: it cannot edit code, so it hands the person the lines t
 
 **Add the server:**
 
-1. In Claude on the web or Claude Desktop, open Customize → Connectors (claude.ai/customize/connectors) and choose Add custom connector.
-2. Paste the address above, add it, then Connect. Start a new chat afterwards.
+1. Open Tasalio in Claude’s directory and choose Connect. Start a new chat afterwards.
+   Open in Claude: <https://claude.ai/directory/tasalio>
 
 **Then:** Ask it to set Tasalio up. A chat cannot edit your code, so it hands you the lines to add; in the Code tab or Claude Code it does the work itself.
 

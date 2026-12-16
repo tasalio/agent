@@ -15,8 +15,8 @@ For waking a routine from a Tasalio alert instead of a clock, see `references/pa
   and pushes to `claude/` branches.
 - **Tasalio as a claude.ai connector.** Routines use the connectors on the person's claude.ai
   account, not this plugin's connection. If Tasalio is not under
-  https://claude.ai/customize/connectors, they add a custom connector with the address
-  `https://mcp.tasalio.com/mcp` and connect it. Read access is enough for this task.
+  https://claude.ai/customize/connectors, they open https://claude.ai/directory/tasalio and
+  choose Connect. Read access is enough for this task.
 - **The project.** `list_projects`, and agree which project's issues it fixes.
 - **Tests that run.** Find the test command. With no tests, say that each fix will come without a
   test, and ask whether to go on.

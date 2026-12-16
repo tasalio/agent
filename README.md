@@ -131,10 +131,9 @@ triages issues, builds boards, alerts and monitors, and manages project settings
 admin's also manages members. Signing in, you choose whether the agent may only read or also make
 changes. If you allow changes, the server's tools can:
 
-- **Send:** workspace invites, alert emails and tests (email, Slack, Discord, webhooks), emails to
+- **Send:** workspace invites, alert emails and tests (email, Discord, webhooks), emails to
   your status page's subscribers, and feedback to Tasalio.
-- **Publish:** incidents, updates and maintenance on your public status page, and issues and
-  comments in GitHub or Linear if you connected them.
+- **Publish:** incidents, updates and maintenance on your public status page.
 - **Delete:** alerts, boards, panels, monitors, incidents, error rules and source maps. Only boards
   and panels can be restored, for 30 days.
 - **Change access:** invite people as members or viewers, remove people, create and revoke API
