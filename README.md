@@ -140,7 +140,7 @@ changes. If you allow changes, the server's tools can:
 
 - **Send:** workspace invites, alert emails and tests (email, Discord, webhooks), emails to
   your status page's subscribers, and feedback to Tasalio.
-- **Publish:** incidents, updates and maintenance on your public status page.
+- **Publish:** your public status page, and incidents, updates and maintenance on it.
 - **Delete:** alerts, boards, panels, monitors, incidents, error rules and source maps. Only boards
   and panels can be restored, for 30 days.
 - **Change access:** invite people as members or viewers, remove people, create and revoke API

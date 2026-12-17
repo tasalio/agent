@@ -2193,6 +2193,11 @@
     "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": false
+   },
+   "_meta": {
+    "ui": {
+     "resourceUri": "ui://tasalio/chart.html"
+    }
    }
   },
   {
@@ -2874,6 +2879,29 @@
    },
    "annotations": {
     "title": "Get setup status",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_status_page",
+   "title": "Get status page",
+   "description": "A project's public status page: whether it is published, its address, texts, domain and number of email subscribers, and which monitors it shows under which names.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "project": {
+      "type": "string",
+      "description": "Project handle (as in list_projects) or id. Optional when this connection is limited to one project or the workspace has only one.",
+      "maxLength": 128
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Get status page",
     "readOnlyHint": true,
     "destructiveHint": false,
     "idempotentHint": true,
@@ -6538,6 +6566,11 @@
     "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": false
+   },
+   "_meta": {
+    "ui": {
+     "resourceUri": "ui://tasalio/chart.html"
+    }
    }
   },
   {
@@ -8859,6 +8892,11 @@
     "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": false
+   },
+   "_meta": {
+    "ui": {
+     "resourceUri": "ui://tasalio/chart.html"
+    }
    }
   },
   {
@@ -9325,6 +9363,103 @@
     "destructiveHint": true,
     "idempotentHint": false,
     "openWorldHint": false
+   }
+  },
+  {
+   "name": "save_status_page",
+   "title": "Save status page",
+   "description": "Create or change a project's public status page: its address, texts, the monitors it shows, and whether it is published. Anyone can open a published page, and changes to it show at once. Fields left out keep their value; a new page starts unpublished unless published is true. Emails nobody. The page's own domain is set by a person in Tasalio.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "project": {
+      "type": "string",
+      "description": "Project handle (as in list_projects) or id. Optional when this connection is limited to one project or the workspace has only one.",
+      "maxLength": 128
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 48,
+      "description": "The address, /status/<slug>: lowercase letters, digits and dashes. Needed for a new page. Changing it breaks links to the old address."
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Default the project's name."
+     },
+     "websiteUrl": {
+      "type": "string",
+      "maxLength": 2048,
+      "description": "The product's website, linked from the page. Empty removes it."
+     },
+     "contactEmail": {
+      "type": "string",
+      "maxLength": 254,
+      "description": "Where replies to subscriber emails go. Empty removes it."
+     },
+     "announcement": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "A line at the top of the page, plain text. Empty removes it."
+     },
+     "published": {
+      "type": "boolean",
+      "description": "Whether anyone can open the page. False takes it offline."
+     },
+     "indexable": {
+      "type": "boolean",
+      "description": "Let search engines list it. Default false."
+     },
+     "autoPublish": {
+      "type": "boolean",
+      "description": "Show incidents that monitors open by themselves. Default true."
+     },
+     "minIncidentSeconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3600,
+      "description": "An outage shorter than this stays off the page unless someone acknowledges it. Default 120."
+     },
+     "monitors": {
+      "type": "array",
+      "maxItems": 200,
+      "description": "Replaces the monitors on the page, in this order; any other comes off it.",
+      "items": {
+       "type": "object",
+       "properties": {
+        "monitorId": {
+         "type": "string",
+         "pattern": "^\\d{1,19}$",
+         "description": "From list_monitors."
+        },
+        "name": {
+         "type": "string",
+         "maxLength": 128,
+         "description": "What visitors read instead of the monitor's own name. Left out, it keeps the one it has."
+        },
+        "group": {
+         "type": "string",
+         "maxLength": 64,
+         "description": "The heading it is under. Empty removes it."
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "monitorId"
+       ]
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Save status page",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": true
    }
   },
   {

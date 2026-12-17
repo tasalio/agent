@@ -81,7 +81,18 @@ For an uptime check, `get_monitor` once its first check has run: up, or down and
 
 Never say a run arrived or a check passed unless a tool showed it.
 
-## 5. Hand over
+## 5. Offer a status page
+
+When `save_status_page` is among the tools, offer a public page that shows whether the product is up.
+Skip this step when the person named all they want, unless they asked for a page.
+
+- `get_status_page` first: there may be one already, with texts the team wrote.
+- Propose the address (`slug`), the title, and each monitor to show with a name customers know. Leave
+  out internal jobs and hosts. Say that anyone can open a published page.
+- Save after a yes, with `published` true only if the yes covers publishing. Give the link back.
+- A domain of their own needs a DNS record: a person sets it on the page's settings in Tasalio.
+
+## 6. Hand over
 
 One line per monitor: what it watches, its schedule, how it checks in, its link. Then each
 variable and where it goes in production. A heartbeat made from code appears with its first run

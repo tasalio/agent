@@ -109,7 +109,7 @@
   {
     "skill": "uptime-heartbeats",
     "lean": true,
-    "description": "Set up Tasalio uptime checks and heartbeats for an app: a check on each public health URL, a heartbeat for each scheduled job the person names, checked in by handle from the SDK's scheduler hook or the CLI, with one run proved to arrive. Use when asked for uptime monitoring, a health check, cron or scheduled job monitoring, heartbeats, or a maintenance window.",
+    "description": "Set up Tasalio uptime checks and heartbeats for an app: a check on each public health URL, a heartbeat for each scheduled job the person names, checked in by handle from the SDK's scheduler hook or the CLI, with one run proved to arrive. Use when asked for uptime monitoring, a health check, cron or scheduled job monitoring, heartbeats, a maintenance window or a public status page.",
     "prompt": null
   },
   {
