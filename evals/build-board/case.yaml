@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: build-board
+description: "A launch board agreed in advance. The plugin should look for an existing board, read the events, check each panel with its query tool, build it without the event that never arrived, and read it back."
+tags: [boards]

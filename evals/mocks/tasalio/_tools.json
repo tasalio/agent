@@ -1305,6 +1305,48 @@
    }
   },
   {
+   "name": "create_ticket",
+   "title": "Create ticket",
+   "description": "Add a GitHub or Linear issue for an error issue, linked both ways, in a repository or team an admin allowed. An issue that already has one there answers with it instead. Its body is written by Tasalio (title, where it crashed, counts, releases, the link); `note` goes above that. `title` and `note` appear in the tracker as written.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "issueId": {
+      "type": "string",
+      "maxLength": 512,
+      "description": "The issue id (from list_issues) or its Tasalio URL, as a person would paste it."
+     },
+     "targetId": {
+      "type": "string",
+      "pattern": "^\\d{1,19}$",
+      "description": "The place, from list_ticket_targets."
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Default: the error's own title."
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "What you found, in Markdown: the cause, the plan."
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "issueId",
+     "targetId"
+    ]
+   },
+   "annotations": {
+    "title": "Create ticket",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
    "name": "define_event",
    "title": "Define event",
    "description": "Define an event in the project's tracking plan: what it means, its role, the properties it carries (type, unit, whether every send must include it, an example) and where the code sends it. It works before any data arrives and for events already sent. It takes effect at once, labelled as written by an agent, and the team can correct it in Tasalio. Setup checks then report defined events that never arrive and sends missing a required property. Event names and property keys are snake_case by convention, object then past-tense action (signed_up, report_exported); an event already sent under another spelling is defined under the name it is sent with. A description is one sentence of at most 100 characters and a longer one is refused. A description given here replaces the one the event had. With `delete` it removes the event's entry from the plan, or with `properties` (keys only) just those properties' entries, when the code no longer sends them; the data already sent stays, and hidden entries are the team's.",
@@ -2975,6 +3017,38 @@
    },
    "annotations": {
     "title": "Invite member",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "link_ticket",
+   "title": "Link ticket",
+   "description": "Put an existing pull request, GitHub issue or Linear issue on an error issue by its URL, so its state shows there and merging or finishing it resolves the error. A pull request whose description holds the issue's Tasalio URL links itself without this.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "issueId": {
+      "type": "string",
+      "maxLength": 512,
+      "description": "The issue id (from list_issues) or its Tasalio URL, as a person would paste it."
+     },
+     "url": {
+      "type": "string",
+      "maxLength": 512,
+      "description": "https://github.com/owner/name/pull/1, …/issues/1 or https://linear.app/team/issue/ENG-1."
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "issueId",
+     "url"
+    ]
+   },
+   "annotations": {
+    "title": "Link ticket",
     "readOnlyHint": false,
     "destructiveHint": false,
     "idempotentHint": false,
@@ -5652,6 +5726,29 @@
     "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": false
+   }
+  },
+  {
+   "name": "list_ticket_targets",
+   "title": "List ticket targets",
+   "description": "Where an issue can be added on the other side: the GitHub repositories and Linear teams an admin allowed, whether agents may write there, and the statuses, labels and members each one has.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "project": {
+      "type": "string",
+      "description": "Project handle (as in list_projects) or id. Optional when this connection is limited to one project or the workspace has only one.",
+      "maxLength": 128
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "List ticket targets",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
    }
   },
   {
@@ -9728,6 +9825,32 @@
    }
   },
   {
+   "name": "unlink_ticket",
+   "title": "Unlink ticket",
+   "description": "Take a pull request or ticket off an error issue. It stays on GitHub or in Linear as it is.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "linkId": {
+      "type": "string",
+      "pattern": "^\\d{1,19}$",
+      "description": "The link, from get_issue."
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "linkId"
+    ]
+   },
+   "annotations": {
+    "title": "Unlink ticket",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
    "name": "update_alert",
    "title": "Update alert",
    "description": "Change an alert: any part of its query, condition, timing, recipients (workspace members) and channels (saved ids or \"#name\" in the connected Slack). Or hold its news with snoozeMinutes (0 ends a snooze; a week at most). With dryRun it saves nothing and says when the changed alert would have fired over the last 14 days. Only a person can switch an alert off, in Tasalio.",
@@ -10860,6 +10983,71 @@
     "readOnlyHint": false,
     "destructiveHint": true,
     "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "update_ticket",
+   "title": "Update ticket",
+   "description": "Change or comment on a GitHub or Linear issue that is linked to an error issue: its title, status, priority, assignee, labels, or a comment. On a pull request only a comment. What is sent appears in the tracker as written.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "linkId": {
+      "type": "string",
+      "pattern": "^\\d{1,19}$",
+      "description": "The link, from get_issue or create_ticket."
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "status": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "A status from list_ticket_targets, or open, progress, done, canceled, backlog."
+     },
+     "priority": {
+      "type": "string",
+      "enum": [
+       "none",
+       "urgent",
+       "high",
+       "medium",
+       "low"
+      ],
+      "description": "Linear only."
+     },
+     "assignee": {
+      "type": "string",
+      "maxLength": 254,
+      "description": "A member from list_ticket_targets, or \"none\" to clear it."
+     },
+     "labels": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+       "type": "string",
+       "maxLength": 50
+      },
+      "description": "Replaces its labels."
+     },
+     "comment": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "Added as a comment, in Markdown."
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "linkId"
+    ]
+   },
+   "annotations": {
+    "title": "Update ticket",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
    }
   },

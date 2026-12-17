@@ -1,6 +1,6 @@
 ---
 name: tasalio-logs-traces
-description: "Send server logs and traces to Tasalio and check they arrive: the logger hooked up, requests, outgoing calls and queries traced, any OpenTelemetry setup kept. Use when asked to send logs, add tracing or OpenTelemetry, or find slow requests."
+description: "Send server logs and traces to Tasalio and check they arrive: the logger hooked up, requests, outgoing calls and queries traced, any OpenTelemetry setup kept. Use when asked to send logs or add tracing or OpenTelemetry; once traces arrive, fix-slow finds slow requests."
 license: MIT
 ---
 

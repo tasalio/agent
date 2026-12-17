@@ -19,6 +19,15 @@ failing user from the click to the line of code, and open a tested pull request.
 - **Tell me when the site is down or the nightly job fails.** An uptime check on your health URL and a
   heartbeat on each scheduled job you name.
 - **Why is this stack trace unreadable?** Claude finds the missing source map and wires the upload.
+- **Why is the checkout down?** What failed, since when and the likeliest cause, then updates for your
+  status page when you ask for them.
+- **Why did signups drop?** Whether it is real, where it happened and what changed that day.
+- **Why is this page slow?** The query or call behind it, and a measured fix as a pull request.
+- **Alert me when orders stop.** Tested on your last 14 days before it is saved.
+- **Build a board for the launch.** Each number checked before it goes on.
+- **Clean up my error list.** Duplicates merged and noise ignored, after you agree to the list.
+- **Fix new errors every morning.** A Claude Code scheduled task that opens pull requests for you to
+  review.
 - **Write this week's review.** What moved, why, and what to do next, with a link for every claim.
 
 Works with JavaScript and TypeScript (Next.js, Nuxt, SvelteKit, Astro, React Router, React Native),
@@ -47,8 +56,12 @@ for telling them, and for any consent the law requires.
 
 - **Tasalio** (`mcp.tasalio.com`): what Claude asks and changes through the tools, kept in your
   workspace with a log of each call.
-- **Your Git host**, when you ask for a fix: `debug-error` pushes a branch and opens a pull
-  request with the diagnosis and the Tasalio issue link, through the tools you are signed in to.
+- **Your Git host**, when you ask for a fix: `debug-error` and `fix-slow` push a branch and open a pull
+  request with the diagnosis and the Tasalio link, through the tools you are signed in to.
+- **Claude Code's scheduled tasks**, when you ask for `fix-new-errors`: you agree the schedule and the
+  prompt first. The task runs in Anthropic's cloud, opens pull requests on your repository and never
+  merges. To start it from a Tasalio alert, you create the task's token yourself and put it in a Tasalio
+  webhook, which can start that one task and nothing else.
 - **Your app**, once `setup` adds the Tasalio SDK, sends its own errors and events to Tasalio. The
   packages come from your language's package registry, added with your own package manager.
 

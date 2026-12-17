@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: move-tracker
+description: "A Node server with Sentry, a filter and a release. Asked only for a plan, the plugin should carry the settings over by name, keep Sentry until Tasalio is proven, and change nothing."
+tags: [setup]
+context:
+  scaffold_script: scaffold.sh

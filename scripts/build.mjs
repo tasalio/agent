@@ -92,7 +92,7 @@ if (opts.server) {
   const from = (p) => readFileSync(join(opts.server, p), 'utf8');
   // The server serves its own copy of the prompts; this is where it comes from.
   out.set(relative(root, join(opts.server, 'resources/mcp/prompts.json')).split(sep).join('/'), promptsJson);
-  out.set('evals/mocks/tasalio/_tools.json', JSON.stringify(JSON.parse(from('tests/app/fixtures/mcp_tools_list.json')).result, null, 1) + '\n');
+  out.set('evals/mocks/tasalio/_tools.json', JSON.stringify({ tools: JSON.parse(from('resources/mcp/tools.json')) }, null, 1) + '\n');
 }
 
 for (const [path, text] of out) {
