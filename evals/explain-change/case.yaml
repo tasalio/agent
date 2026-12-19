@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: explain-change
+description: "Signups halved because the track call was lost in a release, while completed sign-up pages and first logins held steady. The plugin should call it broken tracking, not fewer people."
+tags: [analytics]

@@ -1,6 +1,6 @@
 ---
 name: tasalio-connect
-description: "Connect this coding agent to Tasalio when its tools are missing, fail, or ask for sign-in. Works out which agent it is running in and gives that agent's steps only. Use before any other Tasalio skill when no Tasalio tool answers."
+description: "Connect this coding agent to Tasalio when its tools are missing, fail, or ask for sign-in. Works out which agent it is running in and gives that agent's steps only. Use before any other Tasalio skill when no Tasalio tool answers, and after installing Tasalio to see what to set up next."
 license: MIT
 ---
 
@@ -14,7 +14,7 @@ wait.
 
 Call `list_projects` (the name carries a client prefix; match on the end).
 
-- It answers: you are connected. Go back to what you were doing.
+- It answers: you are connected. Go back to what you were doing; with nothing waiting, go to step 4.
 - A Tasalio tool whose name ends in `authenticate` is there instead: call it. It returns a sign-in
   link. Give the person the link, wait until they say they approved, then call `list_projects`
   again.
@@ -54,6 +54,26 @@ makes one on that page; nobody registers first.
 
 Then stop and wait. Some clients only load a new connection in a new chat or session: if the tools
 still do not answer after they approved, say so.
+
+## 4. What is next
+
+Connected, and the person asked for nothing else? Look before you suggest: `list_projects`, then for
+their project `get_setup_status`, `list_monitors`, `list_alerts` and `list_boards`. Offer at most three
+things that are missing, the most useful first, each with one sentence on why for this project. Start
+nothing before they pick.
+
+| What you see | Offer |
+|---|---|
+| No data in any project but the sample | `tasalio-setup`, or a look around the sample project |
+| Open errors that hit people | `tasalio-debug-error` on the worst one |
+| Browser stack traces that cannot be read | `tasalio-releases-sourcemaps` |
+| No monitor | `tasalio-uptime-heartbeats` |
+| Only the alerts every project starts with | `tasalio-set-up-alerts` |
+| Events arrive, but no board | `tasalio-build-board` |
+| A long list of old or duplicate errors | `tasalio-clean-up-errors` |
+| In Claude Code, a GitHub repository with tests | `tasalio-fix-new-errors` |
+
+Nothing is missing? Say so, and offer `tasalio-what-broke`.
 
 ## While it is not connected
 

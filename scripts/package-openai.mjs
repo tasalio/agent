@@ -34,6 +34,8 @@ server.extensions = {
 const tmp = mkdtempSync(join(tmpdir(), 'tasalio-openai-'));
 try {
   for (const p of ['plugin.json', 'skills', 'assets', 'LICENSE']) cpSync(join(root, p), join(tmp, p), { recursive: true });
+  // It sets up a Claude Code routine.
+  rmSync(join(tmp, 'skills/fix-new-errors'), { recursive: true });
   writeFileSync(join(tmp, 'mcp.json'), JSON.stringify(mcp, null, 2) + '\n');
   rmSync(out, { force: true });
   execFileSync('zip', ['-qrX', out, '.'], { cwd: tmp });

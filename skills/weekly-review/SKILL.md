@@ -1,6 +1,6 @@
 ---
 name: weekly-review
-description: "Write a weekly review of a product from Tasalio: traffic, key events, the team's boards and the errors worth fixing, each claim linked. Use for a weekly review, \"what changed this week\" or a summary for the team."
+description: "Write a weekly review of a product from Tasalio: traffic, key events, the team's boards and the errors worth fixing, each claim linked. Use for a weekly review, \"what changed this week\" or a summary for the team; for why one number moved, use explain-change."
 license: MIT
 metadata:
   internal: "true"

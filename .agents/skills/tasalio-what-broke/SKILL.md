@@ -1,6 +1,6 @@
 ---
 name: tasalio-what-broke
-description: "Say what is broken in production right now or since a given time, from Tasalio: new, returning and rising errors, monitors that are down, who is affected, the release it began in and the likely cause, worst first. Use for \"what broke\", \"is anything on fire\", \"any new errors\", \"what happened since the deploy\" or a morning check."
+description: "Say what is broken in production right now or since a given time, from Tasalio: new, returning and rising errors, monitors that are down, who is affected, the release it began in and the likely cause, worst first. Use for \"what broke\", \"any new errors\", \"what happened since the deploy\" or a morning check; for one outage happening now, use investigate-outage."
 license: MIT
 ---
 

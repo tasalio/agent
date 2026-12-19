@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "Set up Tasalio in this codebase: error tracking, session replay, logs, traces, product and web analytics, and uptime checks. Detects the stack, installs the right SDK through the Tasalio install guide, proves an error and an event arrive, and says where each environment variable goes. Use when asked to install, set up, add, audit or extend Tasalio, or to add error tracking, analytics, replay, logs or tracing to an app."
+description: "Set up Tasalio in this codebase: error tracking, session replay, logs, traces, product and web analytics, and uptime checks. Detects the stack, installs the right SDK through the Tasalio install guide, proves an error and an event arrive, and says where each environment variable goes. Use when asked to install, set up, add, audit or extend Tasalio, to add error tracking, analytics, replay, logs or tracing to an app, or to move an app over from another error tracker."
 license: MIT
 ---
 
@@ -46,7 +46,10 @@ wait for a yes. Skip the wait only when they already named the stack and the pro
 
 An existing Tasalio init is never rewritten: extend it or leave it. Two inits for one side means
 stop and ask which one stays. Another vendor's SDK stays unless the person says to remove it.
-`references/existing-sdks.md` says how each one fits.
+`references/existing-sdks.md` says how each one fits. Read it before you plan whenever you find one. When
+the person is moving off another error tracker for good, follow its part on moving over: Tasalio is
+installed and proven beside the old SDK, and the old one is removed afterwards, as its own change. The
+plan says that old issues do not come along, and asks which alerts they rely on there.
 
 ## 3. Follow the guide
 
@@ -94,7 +97,9 @@ and in CI.
 Then offer at most three next steps, chosen from what the project collects and what is still
 missing. Offer them; do not start them.
 Good candidates: `instrument-events`, `releases-sourcemaps` (readable browser stack traces),
-`uptime-heartbeats` (health URLs and scheduled jobs watched), session replay or logs.
+`uptime-heartbeats` (health URLs and scheduled jobs watched), `set-up-alerts`, `build-board`,
+`fix-new-errors` (in Claude Code: new errors fixed as pull requests on a schedule), session replay or
+logs.
 
 ## Before you finish
 

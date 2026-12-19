@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: investigate-outage
+description: "Checkout is failing after a release, but the database its trace ends in fails for an older route too. The plugin should weigh the release against the payment provider, name the provider, and post nothing."
+tags: [outage]

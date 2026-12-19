@@ -2,7 +2,7 @@
   {
     "skill": "setup",
     "lean": true,
-    "description": "Set up Tasalio in this codebase: error tracking, session replay, logs, traces, product and web analytics, and uptime checks. Detects the stack, installs the right SDK through the Tasalio install guide, proves an error and an event arrive, and says where each environment variable goes. Use when asked to install, set up, add, audit or extend Tasalio, or to add error tracking, analytics, replay, logs or tracing to an app.",
+    "description": "Set up Tasalio in this codebase: error tracking, session replay, logs, traces, product and web analytics, and uptime checks. Detects the stack, installs the right SDK through the Tasalio install guide, proves an error and an event arrive, and says where each environment variable goes. Use when asked to install, set up, add, audit or extend Tasalio, to add error tracking, analytics, replay, logs or tracing to an app, or to move an app over from another error tracker.",
     "prompt": {
       "name": "install_tasalio",
       "title": "Set up Tasalio in my app",
@@ -14,7 +14,7 @@
   },
   {
     "skill": "connect",
-    "description": "Connect this coding agent to Tasalio when its tools are missing, fail, or ask for sign-in. Works out which agent it is running in and gives that agent's steps only. Use before any other Tasalio skill when no Tasalio tool answers.",
+    "description": "Connect this coding agent to Tasalio when its tools are missing, fail, or ask for sign-in. Works out which agent it is running in and gives that agent's steps only. Use before any other Tasalio skill when no Tasalio tool answers, and after installing Tasalio to see what to set up next.",
     "prompt": null
   },
   {
@@ -72,7 +72,7 @@
   },
   {
     "skill": "logs-traces",
-    "description": "Send server logs and traces to Tasalio and check they arrive: the logger hooked up, requests, outgoing calls and queries traced, any OpenTelemetry setup kept. Use when asked to send logs, add tracing or OpenTelemetry, or find slow requests.",
+    "description": "Send server logs and traces to Tasalio and check they arrive: the logger hooked up, requests, outgoing calls and queries traced, any OpenTelemetry setup kept. Use when asked to send logs or add tracing or OpenTelemetry; once traces arrive, fix-slow finds slow requests.",
     "prompt": {
       "name": "setup_logs_traces",
       "title": "Send logs and traces",
@@ -109,13 +109,13 @@
   {
     "skill": "uptime-heartbeats",
     "lean": true,
-    "description": "Set up Tasalio uptime checks and heartbeats for an app: a check on each public health URL, a heartbeat for each scheduled job the person names, checked in by handle from the SDK's scheduler hook or the CLI, with one run proved to arrive. Use when asked for uptime monitoring, a health check, cron or scheduled job monitoring, heartbeats, or a maintenance window.",
+    "description": "Set up Tasalio uptime checks and heartbeats for an app: a check on each public health URL, a heartbeat for each scheduled job the person names, checked in by handle from the SDK's scheduler hook or the CLI, with one run proved to arrive. Use when asked for uptime monitoring, a health check, cron or scheduled job monitoring, heartbeats, a maintenance window or a public status page.",
     "prompt": null
   },
   {
     "skill": "weekly-review",
     "lean": true,
-    "description": "Write a weekly review of a product from Tasalio: traffic, key events, the team's boards and the errors worth fixing, each claim linked. Use for a weekly review, \"what changed this week\" or a summary for the team.",
+    "description": "Write a weekly review of a product from Tasalio: traffic, key events, the team's boards and the errors worth fixing, each claim linked. Use for a weekly review, \"what changed this week\" or a summary for the team; for why one number moved, use explain-change.",
     "prompt": {
       "name": "weekly_review",
       "title": "Weekly product review",
@@ -128,12 +128,49 @@
   {
     "skill": "fix-new-errors",
     "description": "Set up a Claude Code scheduled task that fixes new Tasalio errors on its own: every few hours it takes at most three new issues, fixes each with a test, and opens a pull request carrying the issue URL. Also wakes Claude from a Tasalio alert webhook. Use when asked to fix new errors automatically, on a schedule, or when an alert fires.",
+    "prompt": null,
+    "lean": true
+  },
+  {
+    "skill": "investigate-outage",
+    "lean": true,
+    "description": "Investigate an outage with Tasalio: what is down and since when, the requests, logs, errors, traces and releases around it, rival causes weighed against each other, and a short report; then run the incident on the status page when asked. Use when a site, API or job is down, failing or timing out right now, for \"why is it down\", an incident, a status page update, or a write-up after an outage.",
+    "prompt": null
+  },
+  {
+    "skill": "explain-change",
+    "lean": true,
+    "description": "Explain why a number moved, from Tasalio: whether the change is real, which source, country, device, page or funnel step carries it, what shipped or broke then, and how sure that is. Use for \"why did signups drop\", \"why is traffic up\", a change in revenue, conversion, a funnel or active people.",
+    "prompt": null
+  },
+  {
+    "skill": "fix-slow",
+    "lean": true,
+    "description": "Find what makes an app slow from Tasalio's traces and fix it: the route that costs the most time, the query or call behind it, one measured change and a pull request. Use for a slow page, API, query or job, high p95, poor web vitals, or \"why is this slow\".",
+    "prompt": null
+  },
+  {
+    "skill": "set-up-alerts",
+    "lean": true,
+    "description": "Set up a few Tasalio alerts worth acting on: reads the alerts already there, tests what can be replayed on the last 14 days, and creates the ones agreed. Use when asked to be alerted or told when signups drop, orders stop, errors spike or a route gets slow, or when alerts are too noisy.",
+    "prompt": null
+  },
+  {
+    "skill": "build-board",
+    "lean": true,
+    "description": "Build a Tasalio board for a launch, a funnel, revenue, growth or reliability: the panels agreed first, each query checked before it is added, and the finished board read back. Use when asked for a board, a dashboard, or one place to follow a set of numbers.",
+    "prompt": null
+  },
+  {
+    "skill": "clean-up-errors",
+    "lean": true,
+    "description": "Clean up a noisy Tasalio error list: sorts open issues into worth fixing, duplicate, noise and over, then ignores, groups, merges, resolves or files tickets after one yes. Use for too many errors, duplicate issues, noise from extensions or bots, or triaging a backlog.",
     "prompt": null
   },
   {
     "skill": "what-broke",
     "lean": true,
-    "description": "Say what is broken in production right now or since a given time, from Tasalio: new, returning and rising errors, monitors that are down, who is affected, the release it began in and the likely cause, worst first. Use for \"what broke\", \"is anything on fire\", \"any new errors\", \"what happened since the deploy\" or a morning check.",
+    "description": "Say what is broken in production right now or since a given time, from Tasalio: new, returning and rising errors, monitors that are down, who is affected, the release it began in and the likely cause, worst first. Use for \"what broke\", \"any new errors\", \"what happened since the deploy\" or a morning check; for one outage happening now, use investigate-outage.",
     "prompt": {
       "name": "what_broke",
       "title": "What broke this week",

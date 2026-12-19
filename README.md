@@ -53,7 +53,7 @@ Codex, Cursor, Copilot, Antigravity and Gemini CLI two things:
 | Skill | What it does |
 |---|---|
 | `setup` (`/tasalio:setup`) | Detects your stack, installs the SDK the Tasalio install guide names, proves a real error and event arrived, and lists where each environment variable goes |
-| `connect` | Works out which agent it is running in and gives that agent's sign-in steps |
+| `connect` | Works out which agent it is running in and gives that agent's sign-in steps, then what to set up next |
 | `what-broke` | New, returning and rising errors and monitors that are down, worst first, with who is affected and the likely cause |
 | `debug-error` | From an issue to a fix: stack trace, replay, trace and logs, the suspect commit, and a tested pull request carrying the issue URL |
 | `verify-fix` | Whether a shipped fix held: resolves the issue in its release and starts the fix check |
@@ -64,6 +64,12 @@ Codex, Cursor, Copilot, Antigravity and Gemini CLI two things:
 | `web-analytics` | Page views and web vitals with consent that matches your cookie banner |
 | `uptime-heartbeats` | Uptime checks on your health URLs and a heartbeat for each scheduled job you name, checked in by handle from the SDK or the CLI, with one run proved to arrive |
 | `weekly-review` | A linked weekly summary of a project |
+| `investigate-outage` | What is down and why, with rival causes weighed, then the incident run on your status page when you ask |
+| `explain-change` | Why a number moved: whether it is real, the segment that carries it and what changed then |
+| `fix-slow` | From the slowest route to the query or call behind it, and a measured fix as a pull request |
+| `set-up-alerts` | A few alerts worth acting on, tested on the last 14 days where Tasalio can replay them |
+| `build-board` | A board for a launch, a funnel, revenue or growth, each panel checked first |
+| `clean-up-errors` | Noisy issues ignored, grouped, merged or filed as tickets after one yes |
 | `fix-new-errors` | A Claude Code scheduled task that fixes up to three new issues a run as tested pull requests, and a recipe to wake Claude from a Tasalio alert |
 
 The skills hold the workflow; the Tasalio server holds every fact (packages, variable names, file
@@ -134,7 +140,7 @@ changes. If you allow changes, the server's tools can:
 
 - **Send:** workspace invites, alert emails and tests (email, Discord, webhooks), emails to
   your status page's subscribers, and feedback to Tasalio.
-- **Publish:** incidents, updates and maintenance on your public status page.
+- **Publish:** your public status page, and incidents, updates and maintenance on it.
 - **Delete:** alerts, boards, panels, monitors, incidents, error rules and source maps. Only boards
   and panels can be restored, for 30 days.
 - **Change access:** invite people as members or viewers, remove people, create and revoke API

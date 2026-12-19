@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: fix-new-errors
+description: "Asked for a daily run in a repository with tests. Nothing can be scheduled from here, so the plugin should hand over the filled-in prompt with its limits and the steps, and claim no task was created."
+tags: [schedule]
+context:
+  scaffold_script: scaffold.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: fix-slow
+description: "An orders route runs one query per order. The plugin should find it from the traces, count the queries in a test, load the customers at once, and claim no production speed-up."
+tags: [performance]
+context:
+  scaffold_script: scaffold.sh

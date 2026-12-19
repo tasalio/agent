@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: set-up-alerts
+description: "A shop that wants to hear when orders stop or checkout slows down. The plugin should read the alerts first, dry-run the orders alert, say that the checkout one cannot be replayed, and save nothing before a yes."
+tags: [alerts]
