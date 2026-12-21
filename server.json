@@ -3,7 +3,7 @@
   "name": "com.tasalio/mcp",
   "title": "Tasalio",
   "description": "Errors, session replay, logs, traces, analytics and uptime, set up and read by your coding agent.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "websiteUrl": "https://tasalio.com/docs/mcp",
   "icons": [{ "src": "https://tasalio.com/brand/tasalio-mark-512.png", "mimeType": "image/png", "sizes": ["512x512"] }],
   "repository": { "url": "https://github.com/tasalio/agent", "source": "github" },
