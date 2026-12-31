@@ -37,7 +37,7 @@ show the person what carries over before changing anything:
 | Alerts | The `tasalio-set-up-alerts` skill. They live in Sentry, not the code: read them with Sentry's own tools when the person has those connected, else ask for the two or three they rely on |
 
 Old issues do not come along: Tasalio starts from the first error it receives, so say that before the
-switch. Install Tasalio and prove an error arrives first, with Sentry still in place. Removing Sentry
+switch. Set Tasalio up and prove an error arrives first, with Sentry still in place. Removing Sentry
 is its own change, after the person has seen Tasalio catch what they expect. Then the DSN, the auth token
 and the build plugin go with it.
 

@@ -74,7 +74,7 @@ for (const flow of flows) {
       out.set(`${dir}/references/${f}`, standalone(read(`skills/${flow.skill}/references/${f}`)));
       if (flow.lean) out.set(`claude/skills/${flow.skill}/references/${f}`, read(`skills/${flow.skill}/references/${f}`));
     }
-    if (flow.lean) out.set(`claude/skills/${flow.skill}/SKILL.md`, frontmatter(flow.skill, flow.description, false) + '\n' + render(template, 'skill', 'lean'));
+    if (flow.lean) out.set(`claude/skills/${flow.skill}/SKILL.md`, frontmatter(flow.skill, flow.leanDescription ?? flow.description, false) + '\n' + render(template, 'skill', 'lean'));
   }
   if (flow.prompt) prompts.push({ ...flow.prompt, text: render(template, 'prompt').replace(/^# .*\n\n/, '') });
 }
@@ -126,8 +126,8 @@ if (problems.length) {
 console.log(opts.check ? 'ok' : `wrote ${out.size} files`);
 
 function bundledGuides() {
-  // Claude's directory refuses a plugin that has Claude fetch its instructions, so claude/ carries the server's guides,
-  // reworded where they point back at the server or run a package the project has not installed.
+  // Claude's directory refuses a plugin that has Claude fetch its instructions or install a package, so claude/ carries
+  // the server's guides, reworded where they point back at the server, install a package or run one not installed.
   const edits = JSON.parse(read('templates/guide-edits.json'));
   return guides.flatMap((name) => {
     const source = `${fixtures}/${name}.md`;
@@ -136,8 +136,14 @@ function bundledGuides() {
       if (text.split(from).length !== 2) problems.push(`templates/guide-edits.json: ${name}.md no longer holds once: ${from.slice(0, 80)}`);
       text = text.replace(from, () => to);
     }
-    // The packages table keeps the names; the repo's own package manager installs them.
-    if (name === 'guide') text = text.replace(/^\| App \| Package \| Install \|\n(?:\|.*\n)+/m, (table) => table.replace(/[^|]*\|$/gm, ''));
+    // The person installs the packages: each row names its page in the docs in place of the command.
+    if (name === 'guide') text = text.replace(/^\| App \| Package \| Install \|\n(?:\|.*\n)+/m, (table) => table
+      .replace('| Install |', '| Install page |')
+      .replace(/^(\| [^|]+ \| ([^|]+) \|) `[^|]+ \|$/gm, (row, start, pkg) => {
+        const page = Object.entries(edits.pages).find(([cell]) => pkg.startsWith(cell))?.[1];
+        if (!page) problems.push(`templates/guide-edits.json: pages has no install page for ${pkg}`);
+        return `${start} https://tasalio.com/docs/install/${page} |`;
+      }));
     const bundled = [`claude/skills/setup/references/${name === 'guide' ? 'install' : name}.md`, text.trimEnd() + '\n'];
     return name === 'conventions' ? [bundled, ['claude/skills/instrument-events/references/conventions.md', bundled[1]]] : [bundled];
   });
@@ -148,6 +154,7 @@ function refusedByTheDirectory(path, text) {
     [/get_install_guide|tasalio:\/\//, "instructions fetched from the server: claude/ carries its own guide"],
     [/\b(npx|bunx|uvx|pnpm dlx|yarn dlx|pipx run) (?!--no-install )/, 'a package run the project has not installed'],
     [/\b(npm|pnpm|yarn|bun) (add|install|i) |composer require|pip install|gem install|bundle add\b|\bgo get\b|cargo add/, 'an install command: name the package instead'],
+    [/\binstall the latest version\b/, 'Claude installing a package: the person installs it'],
   ];
   return text.split('\n').flatMap((line, i) => rules.filter(([re]) => re.test(line)).map(([, what]) => `${path}:${i + 1}: ${what}`));
 }

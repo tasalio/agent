@@ -1,8 +1,8 @@
 # Set up Tasalio
 
 You are setting up Tasalio (errors, product and web analytics, replay, logs and traces) in the codebase in front of you,
-end to end: pick the SDK, install it in the layout below, define what you track, prove the data
-arrives, and hand the person a list of what goes where. Work without asking unless this guide says
+end to end: pick the SDK, have the person install it, set it up in the layout below, define what
+you track, prove the data arrives, and hand the person a list of what goes where. Work without asking unless this guide says
 to ask. Everything account-side comes from the Tasalio tools on this connection.
 
 ## No codebase in front of you?
@@ -16,9 +16,9 @@ sentence and offer the ways on:
   up Tasalio there and this guide runs as written. If Tasalio asks them to sign in again there,
   they do.
 - **They do the typing and you do the rest.** Ask what the app is built with and where it runs.
-  Call `list_projects` and `get_project_keys`, then give them, complete and ready to paste: the
-  install command, each file from step 4, and each environment variable with where it goes and
-  its value. A server's secret key they make and copy themselves, on the API keys page
+  Call `list_projects` and `get_project_keys`, then give them the package's name and its
+  install page from step 4 and, complete and ready to paste, each file from step 4 and each
+  environment variable with where it goes and its value. A server's secret key they make and copy themselves, on the API keys page
   `get_project_keys` links. Steps 5 and 6 are tool calls, so define the events and write the notes
   yourself. When
   they have run or deployed it, call `get_setup_status` and go through what it reports with them.
@@ -71,30 +71,33 @@ SDK takes its key as `TASALIO_KEY`:
 
 ## 4. Install, in the recommended layout
 
-Take the most specific row and install the latest version with the repo's own package manager;
-never pin a version from memory. A framework package brings `@tasalio/browser` and `@tasalio/node`
+Take the most specific row. The person installs its package, with the command on the row's page:
+name the package, give the page, and go on once the dependency manifest shows it. Never run a
+package manager's install or add command and never edit a dependency manifest or a lockfile
+yourself, for these packages or any other that this guide, `logs.md` or `replay.md` names. A
+framework package brings `@tasalio/browser` and `@tasalio/node`
 with it, so a Next.js app gets `@tasalio/nextjs`, never those two set up by hand. Only these
 packages exist.
 
-| App | Package |
-|---|---|
-| Next.js 15.3+, App and Pages Router | `@tasalio/nextjs` and `@tasalio/node` |
-| Nuxt 3.7+ and 4, plain Nitro | `@tasalio/nuxt` |
-| SvelteKit 2+ | `@tasalio/sveltekit` |
-| Astro 5+ | `@tasalio/astro` |
-| React Router 7.15+ in framework mode (a Remix 2 app moves to it first) | `@tasalio/react-router` |
-| TanStack Start 1.132+ | `@tasalio/tanstack-start` |
-| React Native 0.76+ and Expo SDK 52+, Expo Go included | `@tasalio/react-native` and `@react-native-async-storage/async-storage`, through `expo install` in an Expo app |
-| Any other browser front end: React, Vue, Angular 18+, Svelte | `@tasalio/browser` |
-| Pages with no build step | the script tag |
-| Node 22.22+ or 24.13+, Bun, Deno, Cloudflare Workers and other edge runtimes | `@tasalio/node` |
-| PHP 8.2+: Laravel 12 and 13, Symfony 6.4, 7.4 and 8, plain PHP | `tasalio/php` |
-| Python 3.10+: Django, FastAPI, Starlette, Flask, Celery, any WSGI or ASGI app | `tasalio` on PyPI, with the framework's extra where there is one: `tasalio[django]` (`fastapi`, `flask`, `celery`, `otel`) |
-| Ruby 3.2+: Rails 7.2 to 8.1, Sidekiq 7+, Sinatra, any Rack app | the `tasalio` gem |
-| Go: net/http, Chi, gorilla/mux, Gin, Echo, Fiber | `github.com/tasalio/go` |
-| Rust 1.89+: axum, tower, actix-web | the `tasalio` crate, with the features `axum` and `tracing` for an axum app |
-| Flutter 3.38+: Android, iOS, web and desktop | `tasalio_flutter` |
-| Source maps for minified browser and React Native code | `@tasalio/cli`, as a development dependency |
+| App | Package | Install page |
+|---|---|---|
+| Next.js 15.3+, App and Pages Router | `@tasalio/nextjs` and `@tasalio/node` | https://tasalio.com/docs/install/nextjs |
+| Nuxt 3.7+ and 4, plain Nitro | `@tasalio/nuxt` | https://tasalio.com/docs/install/nuxt |
+| SvelteKit 2+ | `@tasalio/sveltekit` | https://tasalio.com/docs/install/sveltekit |
+| Astro 5+ | `@tasalio/astro` | https://tasalio.com/docs/install/astro |
+| React Router 7.15+ in framework mode (a Remix 2 app moves to it first) | `@tasalio/react-router` | https://tasalio.com/docs/install/react-router |
+| TanStack Start 1.132+ | `@tasalio/tanstack-start` | https://tasalio.com/docs/install/tanstack-start |
+| React Native 0.76+ and Expo SDK 52+, Expo Go included | `@tasalio/react-native` and `@react-native-async-storage/async-storage`, through `expo install` in an Expo app | https://tasalio.com/docs/install/react-native |
+| Any other browser front end: React, Vue, Angular 18+, Svelte | `@tasalio/browser` | https://tasalio.com/docs/install/browser |
+| Pages with no build step | the script tag | nothing to install |
+| Node 22.22+ or 24.13+, Bun, Deno, Cloudflare Workers and other edge runtimes | `@tasalio/node` | https://tasalio.com/docs/install/node |
+| PHP 8.2+: Laravel 12 and 13, Symfony 6.4, 7.4 and 8, plain PHP | `tasalio/php` | https://tasalio.com/docs/install/php |
+| Python 3.10+: Django, FastAPI, Starlette, Flask, Celery, any WSGI or ASGI app | `tasalio` on PyPI, with the framework's extra where there is one: `tasalio[django]` (`fastapi`, `flask`, `celery`, `otel`) | https://tasalio.com/docs/install/python |
+| Ruby 3.2+: Rails 7.2 to 8.1, Sidekiq 7+, Sinatra, any Rack app | the `tasalio` gem | https://tasalio.com/docs/install/ruby |
+| Go: net/http, Chi, gorilla/mux, Gin, Echo, Fiber | `github.com/tasalio/go` | https://tasalio.com/docs/install/go |
+| Rust 1.89+: axum, tower, actix-web | the `tasalio` crate, with the features `axum` and `tracing` for an axum app | https://tasalio.com/docs/install/rust |
+| Flutter 3.38+: Android, iOS, web and desktop | `tasalio_flutter` | https://tasalio.com/docs/install/flutter |
+| Source maps for minified browser and React Native code | `@tasalio/cli`, as a development dependency | https://tasalio.com/docs/install/cli |
 
 **A language with no package** (Elixir, Java, .NET, anything): its Sentry SDK carries errors (below)
 and its OpenTelemetry SDK logs and traces (`logs.md`). Product events need a small client of the
@@ -315,7 +318,7 @@ the secret key; a public key never checks in.
 - **`startHeartbeat('<handle>')`** for a worker that never ends: `ok` now and every minute. Call
   the `tick()` of what it returns in the worker's loop, and a stuck loop goes silent.
 - **`npx --no-install tasalio heartbeat <handle> -- <command>`**, with `@tasalio/cli` in the project's
-  `dependencies` (add it where there is a `package.json`; elsewhere use the ping URL below), for a job with no SDK in it (a shell
+  `dependencies` (the person adds it where there is a `package.json`; elsewhere use the ping URL below), for a job with no SDK in it (a shell
   script, a crontab line, a CI step): it sends `start`, runs the command, then `ok`, or `fail` with
   the exit code and the end of the output, and exits as the command did. It reads the secret key
   from `TASALIO_KEY`. `--schedule "<cron>"` or `--interval <seconds>`, `--timezone <IANA name>` and

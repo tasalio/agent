@@ -47,7 +47,8 @@ Wire each one where it is scheduled, in the repository, the first way that fits:
 - **A job with no SDK** (a crontab line, a shell script): the command-line tool's `heartbeat` around
   the command, as the guide shows, with the line's own schedule as `--schedule "<cron>"`.
 <!--lean-->
-  In a repository with a `package.json`, add the tool to its dependencies for this.
+  In a repository with a `package.json`, the tool has to be in its dependencies: ask the person to
+  add it, and never add it yourself.
 <!--/lean-->
 - **A job that can hold no key**: `create_monitor` with kind `heartbeat`, `schedule`, `timezone`
   and `graceMinutes`; the job requests the ping URL the answer gives, read from its environment.

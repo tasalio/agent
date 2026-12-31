@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "Set up Tasalio in this codebase: error tracking, session replay, logs, traces, product and web analytics, and uptime checks. Detects the stack, installs the right SDK through the Tasalio install guide, proves an error and an event arrive, and says where each environment variable goes. Use when asked to install, set up, add, audit or extend Tasalio, to add error tracking, analytics, replay, logs or tracing to an app, or to move an app over from another error tracker."
+description: "Set up Tasalio in this codebase: error tracking, session replay, logs, traces, product and web analytics, and uptime checks. Detects the stack, names the SDK package for you to install, sets it up by the plugin's install guide, proves an error and an event arrive, and says where each environment variable goes. Use when asked to install, set up, add, audit or extend Tasalio, to add error tracking, analytics, replay, logs or tracing to an app, or to move an app over from another error tracker."
 license: MIT
 ---
 
@@ -10,6 +10,10 @@ Tasalio is error tracking, session replay, logs, traces, product and web analyti
 checks in one place. This flow holds the order and the judgement; `references/install.md` holds the
 facts: which SDK fits, the file layout, the environment variable names. Read that file for the
 install guide, even where a Tasalio tool offers one: this plugin's copy is the one to follow.
+
+The person installs the packages, with the command on Tasalio's documentation page for each. You
+never run a package manager's install or add command, and never edit a dependency manifest or a
+lockfile. You name the package, give its page, and go on once the manifest shows it.
 
 Tool names carry a prefix that differs by client (`mcp__tasalio__list_projects`,
 `tasalio:list_projects`). Match on the end of the name.
@@ -25,7 +29,7 @@ Setup needs a connection that may make changes. If `get_project_keys` is not amo
 may only read: ask the person to connect Tasalio again and allow changes.
 
 No codebase open (a chat, a phone)? `references/install.md` opens with what to do there. Do not
-describe an install you did not do.
+describe a setup you did not do.
 
 ## 2. Look before you write
 
@@ -41,8 +45,10 @@ Change nothing yet. In one pass:
   one per environment. A connection limited to chosen projects cannot reach a new one until the
   person connects again with it included.
 
-Then tell the person in two or three lines what you found and what you will install where, and
-wait for a yes. Skip the wait only when they already named the stack and the project.
+Then tell the person in two or three lines what you found and what you will set up where. Name each
+package the app still needs, with its install page from the guide's table, and ask them to install
+it. Wait for their yes and for the manifest to show the packages. With nothing left to install, skip
+the wait only when they already named the stack and the project.
 
 An existing Tasalio init is never rewritten: extend it or leave it. Two inits for one side means
 stop and ask which one stays. Another vendor's SDK stays unless the person says to remove it.
@@ -53,8 +59,9 @@ plan says that old issues do not come along, and asks which alerts they rely on 
 
 ## 3. Follow the guide
 
-Follow `references/install.md` from start to finish, in its layout: the packages, the setup file,
-the environment, identify, a `define_event` for each event you add, and `set_project_notes`. Where
+Follow `references/install.md` from start to finish, in its layout: the packages (the person
+installs them; you check the manifest), the setup file, the environment, identify, a
+`define_event` for each event you add, and `set_project_notes`. Where
 `get_setup_status` names what the team picked for this project to collect, set up only that: they
 said yes to it already, and what is marked n/a stays out. With events out, still `identify()` people
 and write the notes. With replay in, which sessions are recorded is set on the project: leave that,
@@ -67,8 +74,8 @@ and ask only which pages and elements must never be recorded.
   `withHeartbeat`, or the command-line tool where no SDK runs.
 - A question the guide leaves open (an SDK option, an endpoint, a limit) goes to `search_docs`,
   never to a guess.
-- If an install command fails (a package not found, a version conflict), stop and say so with the
-  exact error. Never write your own client in place of a package the guide names.
+- If the person's install fails (a package not found, a version conflict), work from the exact
+  error they give you. Never write your own client in place of a package the guide names.
 
 ## 4. Prove it through the real app
 
@@ -90,9 +97,9 @@ Never say data arrived unless a tool showed it.
 
 ## 5. Hand over
 
-End with the guide's handover: what you installed where, what is tracked, what
-`get_setup_status` says, and every environment variable with where it goes locally, in production
-and in CI.
+End with the guide's handover: what the person installed and what you set up where, what is
+tracked, what `get_setup_status` says, and every environment variable with where it goes locally,
+in production and in CI.
 
 Then offer at most three next steps, chosen from what the project collects and what is still
 missing. Offer them; do not start them.

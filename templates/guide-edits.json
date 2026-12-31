@@ -1,5 +1,35 @@
 {
+  "pages": {
+    "`@tasalio/nextjs`": "nextjs",
+    "`@tasalio/nuxt`": "nuxt",
+    "`@tasalio/sveltekit`": "sveltekit",
+    "`@tasalio/astro`": "astro",
+    "`@tasalio/react-router`": "react-router",
+    "`@tasalio/tanstack-start`": "tanstack-start",
+    "`@tasalio/react-native`": "react-native",
+    "`@tasalio/browser`": "browser",
+    "`@tasalio/node`": "node",
+    "`tasalio/php`": "php",
+    "`tasalio` on PyPI": "python",
+    "the `tasalio` gem": "ruby",
+    "`github.com/tasalio/go`": "go",
+    "the `tasalio` crate": "rust",
+    "`tasalio_flutter`": "flutter",
+    "`@tasalio/cli`": "cli"
+  },
   "guide": [
+    [
+      "end to end: pick the SDK, install it in the layout below, define what you track, prove the data\narrives, and hand the person a list of what goes where.",
+      "end to end: pick the SDK, have the person install it, set it up in the layout below, define what\nyou track, prove the data arrives, and hand the person a list of what goes where."
+    ],
+    [
+      "then give them, complete and ready to paste: the\n  install command, each file from step 4, and each environment variable with where it goes and\n  its value.",
+      "then give them the package's name and its\n  install page from step 4 and, complete and ready to paste, each file from step 4 and each\n  environment variable with where it goes and its value."
+    ],
+    [
+      "Take the most specific row and install the latest version with the repo's own package manager;\nnever pin a version from memory. A framework package brings",
+      "Take the most specific row. The person installs its package, with the command on the row's page:\nname the package, give the page, and go on once the dependency manifest shows it. Never run a\npackage manager's install or add command and never edit a dependency manifest or a lockfile\nyourself, for these packages or any other that this guide, `logs.md` or `replay.md` names. A\nframework package brings"
+    ],
     [
       "If there is more than one, use the one named after this app, or ask. Pass it\nas `project` to every call below. If you have not passed it to `get_install_guide` yet, call that\nagain with it now, before installing anything: the guide then opens with what the project's team\npicked to collect (errors, events, web analytics, session replay, logs, traces), which changes what\nyou set up and what you leave out. Then call `get_setup_status` once, so you know what is already in\nplace, and `get_schema` to read the current tracking plan and notes.",
       "If there is more than one, use the one named after this app, or ask. Pass it\nas `project` to every call below. Call `get_setup_status` once, before installing anything: it says\nwhat is already in place and, when the project's team picked what to collect (errors, events, web\nanalytics, session replay, logs, traces), what to set up and what to leave out. Then call\n`get_schema` to read the current tracking plan and notes."
@@ -58,7 +88,7 @@
     ],
     [
       "- **`npx @tasalio/cli heartbeat <handle> -- <command>`** for",
-      "- **`npx --no-install tasalio heartbeat <handle> -- <command>`**, with `@tasalio/cli` in the project's\n  `dependencies` (add it where there is a `package.json`; elsewhere use the ping URL below), for"
+      "- **`npx --no-install tasalio heartbeat <handle> -- <command>`**, with `@tasalio/cli` in the project's\n  `dependencies` (the person adds it where there is a `package.json`; elsewhere use the ping URL below), for"
     ],
     [
       "read the conventions: `get_install_guide` with `section: \"conventions\"`. Alerts, session replay and server logs and traces have their own sections: `\"alerts\"`, `\"replay\"` and `\"logs\"`.",
