@@ -13,8 +13,8 @@ failing user from the click to the line of code, and open a tested pull request.
 - **Fix this: `<link to a Tasalio issue>`.** Claude reads the stack trace, the replay and the trace,
   finds the suspect commit, writes a failing test and the fix, and opens a pull request.
 - **Did the fix work?** Claude checks the release is out, and Tasalio keeps watching for the error.
-- **Set up Tasalio in this app.** Claude picks the SDK for your stack, installs it, and shows you a
-  real error from your own app arriving.
+- **Set up Tasalio in this app.** Claude picks the SDK for your stack and names the package for you
+  to install, then sets it up and shows you a real error from your own app arriving.
 - **Track how many people export a report.** Events with clear names, described as they are added.
 - **Tell me when the site is down or the nightly job fails.** An uptime check on your health URL and a
   heartbeat on each scheduled job you name.
@@ -62,8 +62,10 @@ for telling them, and for any consent the law requires.
   prompt first. The task runs in Anthropic's cloud, opens pull requests on your repository and never
   merges. To start it from a Tasalio alert, you create the task's token yourself and put it in a Tasalio
   webhook, which can start that one task and nothing else.
-- **Your app**, once `setup` adds the Tasalio SDK, sends its own errors and events to Tasalio. The
-  packages come from your language's package registry, added with your own package manager.
+- **Your app**, once the Tasalio SDK is set up in it, sends its own errors and events to Tasalio.
+  You install the SDK package yourself, from your language's package registry: Claude names it and
+  gives its page in Tasalio's documentation, and never installs a package or edits your dependency
+  files.
 
 The setup instructions are files in this plugin (`skills/setup/references`); Claude does not fetch
 them. It looks up product documentation through Tasalio's `search_docs` tool. With your yes, `setup`

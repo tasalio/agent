@@ -1,7 +1,7 @@
 {
   "name": "tasalio",
   "displayName": "Tasalio",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Errors, replay, logs, traces, analytics and uptime, set up and read by your agent.",
   "author": { "name": "Tasalio" },
   "homepage": "https://tasalio.com/docs/mcp",

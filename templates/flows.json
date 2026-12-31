@@ -3,6 +3,7 @@
     "skill": "setup",
     "lean": true,
     "description": "Set up Tasalio in this codebase: error tracking, session replay, logs, traces, product and web analytics, and uptime checks. Detects the stack, installs the right SDK through the Tasalio install guide, proves an error and an event arrive, and says where each environment variable goes. Use when asked to install, set up, add, audit or extend Tasalio, to add error tracking, analytics, replay, logs or tracing to an app, or to move an app over from another error tracker.",
+    "leanDescription": "Set up Tasalio in this codebase: error tracking, session replay, logs, traces, product and web analytics, and uptime checks. Detects the stack, names the SDK package for you to install, sets it up by the plugin's install guide, proves an error and an event arrive, and says where each environment variable goes. Use when asked to install, set up, add, audit or extend Tasalio, to add error tracking, analytics, replay, logs or tracing to an app, or to move an app over from another error tracker.",
     "prompt": {
       "name": "install_tasalio",
       "title": "Set up Tasalio in my app",
